@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "react", "react-dom", "vite/client"],
+    "incremental": false
+  },
+  "include": ["src/main.tsx", "app/CareCompanion.tsx", "app/care/**/*.ts", "app/care/**/*.tsx", "app/pwa/**/*.tsx", "tests/preview.tsx", "server/**/*.ts", "netlify/functions/**/*.ts", "app/api/**/*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -9,6 +9,7 @@ import tseslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
   globalIgnores([
+    "artifacts/**",
     ".next/**",
     "dist/**",
     "dist-netlify/**",
@@ -24,6 +25,11 @@ const eslintConfig = defineConfig([
   reactHooks.configs.flat["recommended-latest"],
   jsxA11y.flatConfigs.recommended,
   next.configs["core-web-vitals"],
+  {
+    // This fixture is served by standalone Vite, not the production Next router.
+    files: ["tests/preview.tsx"],
+    rules: { "@next/next/no-html-link-for-pages": "off" },
+  },
   {
     languageOptions: {
       globals: {

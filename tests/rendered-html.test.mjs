@@ -133,7 +133,7 @@ test("omits the trial-mode storage notice", async () => {
   assert.doesNotMatch(client, /試用模式|安全保存|storage-status/);
   assert.doesNotMatch(styles, /storage-status/);
   assert.match(styles, /\.brand > span:last-child \{ color: var\(--green\); \}/);
-  assert.match(styles, /\.auth-brand strong \{ color: var\(--green\); \}/);
+  assert.match(styles, /\.auth-identity \{/);
 });
 
 test("switches the complete preview and AI output language together", async () => {

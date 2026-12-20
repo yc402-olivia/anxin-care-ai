@@ -1,0 +1,81 @@
+/* The same time, result and permission model is presented as an agenda, calendar or handover. */
+.anx-schedule-type-picker { display:grid; gap:8px; }
+.anx-schedule-type-picker > p,.anx-schedule-detail { color:var(--muted); font-size:.875rem; }
+.anx-schedule-tools { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+.anx-schedule-toggle { display:inline-flex; align-items:center; gap:3px; border:1px solid var(--line); border-radius:8px; padding:3px; background:var(--surface-subtle); }
+.anx-schedule-toggle button { min-height:44px; padding:6px 14px; border:1px solid transparent; border-radius:6px; background:none; color:var(--muted); font-weight:650; }
+.anx-schedule-toggle button[aria-pressed="true"] { background:var(--paper); border-color:var(--line); color:var(--green); }
+.anx-care-schedule .care-arrangements-toolbar { flex-wrap:wrap; align-items:end; gap:8px; }
+.anx-care-schedule .care-arrangements-toolbar .care-field { margin:0; }
+.anx-care-schedule .care-arrangements-toolbar .care-button { align-self:end; }
+.anx-care-schedule h2 { font-size:1.125rem; font-weight:700; margin:0; }
+.anx-schedule-results-heading { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:8px 16px; margin:20px 0 12px; }
+.anx-schedule-results-heading .care-field { margin:0; min-width:min(100%,10rem); }
+.anx-filter-count { margin:6px 0; color:var(--muted); font-size:.875rem; }
+.anx-schedule-calendar { padding:0; }
+.anx-calendar-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px 12px; }
+.anx-calendar-toolbar h2 { margin-right:auto; }
+.anx-calendar-week,.anx-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.anx-calendar-week { background:var(--surface-subtle); border-top:1px solid var(--line); }
+.anx-calendar-week > span { text-align:center; color:var(--muted); font-size:.8125rem; padding:6px 0; }
+.anx-calendar-days button { display:grid; place-content:start center; justify-items:center; position:relative; gap:2px; min-width:0; min-height:58px; padding:4px 1px; color:var(--ink); border:0; border-top:1px solid var(--line); border-right:1px solid var(--line); background:transparent; }
+.anx-calendar-days button:nth-child(7n) { border-right:0; }
+.anx-calendar-days button strong { display:grid; place-items:center; min-width:24px; min-height:24px; font-size:.875rem; font-variant-numeric:tabular-nums; font-weight:650; }
+.anx-calendar-days button small { font-size:.75rem; color:var(--muted); text-align:center; overflow-wrap:anywhere; }
+.anx-calendar-days button:hover,.anx-calendar-days button.is-other-month { background:var(--surface-subtle); }
+.anx-calendar-days button[aria-current="date"] strong { border-radius:5px; color:var(--green); background:var(--anx-soft); }
+.anx-calendar-days button[aria-pressed="true"] { background:#e8f2fa; box-shadow:inset 0 0 0 2px var(--green); z-index:1; }
+.anx-calendar-days button[aria-pressed="true"] small { color:var(--green-dark); }
+.anx-calendar-days button:focus-visible { z-index:2; }
+.anx-calendar-split { display:grid; gap:12px; align-items:start; }
+.anx-calendar-split > * { min-width:0; }
+.anx-all-schedule-rules,.anx-schedule-records { margin-top:16px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+.anx-all-schedule-rules summary,.anx-schedule-records summary { min-height:44px; padding:10px 0; cursor:pointer; color:var(--green); font-weight:650; }
+.anx-schedule-assignees { padding:8px 12px; border:1px solid var(--line); border-radius:8px; min-width:0; }
+.anx-record-list .anx-schedule-entry { display:grid; grid-template-columns:70px minmax(0,1fr); gap:12px; padding:12px; }
+.anx-schedule-entry-time { align-self:stretch; display:flex; flex-direction:column; gap:2px; border-right:1px solid var(--line); padding-right:6px; font-variant-numeric:tabular-nums; }
+.anx-schedule-entry-time span { color:var(--muted); font-size:.75rem; }
+.anx-schedule-entry-time strong { font-size:1rem; }
+.anx-schedule-entry-main > p { margin:4px 0; }
+.anx-schedule-entry .anx-panel-heading { margin-bottom:6px; }
+.anx-schedule-state { display:inline-block; padding:2px 7px; border-radius:5px; font-size:.8125rem; font-weight:650; background:var(--surface-subtle); color:var(--muted); }
+.anx-schedule-state[data-status="completed"] { background:#ebf7f1; color:#126346; }
+.anx-schedule-state:is([data-status="awaiting"],[data-status="pending_later"]) { background:var(--orange-soft); color:var(--orange-ink); }
+.anx-schedule-state[data-status="not_done"] { background:#fdf1f1; color:var(--critical); }
+.anx-home-schedule { min-width:0; }
+.anx-home-schedule h2 { margin:0; font-size:1.25rem; }
+.anx-home-schedule time,.anx-home-task-meta { color:var(--muted); font-size:.875rem; }
+.anx-home-task-group { padding:12px 0; border-top:1px solid var(--line); }
+.anx-home-task-group h3,.anx-home-appointment h3 { margin:0 0 8px; color:var(--ink); font-size:.9375rem; font-weight:700; }
+.anx-home-task { display:grid; grid-template-columns:minmax(48px,auto) minmax(0,1fr) auto; gap:8px; align-items:center; }
+.anx-task-time { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:3px 6px; border-radius:5px; background:var(--surface-subtle); color:var(--ink); font-weight:650; font-size:.8125rem; font-variant-numeric:tabular-nums; max-width:74px; text-align:center; }
+.anx-home-task h4,.anx-home-task-meta { margin:2px 0; overflow-wrap:anywhere; }
+.anx-home-task h4,.anx-home-appointment h4 { font-size:1rem; font-weight:670; }
+.anx-home-task .care-button { padding-inline:10px; }
+.anx-home-appointment { margin-top:10px; padding:10px 12px; background:var(--surface-subtle); border:1px solid var(--line); border-radius:8px; }
+.anx-home-appointment h3 { display:flex; align-items:center; gap:8px; }
+.anx-home-appointment h3 .anx-icon { color:var(--green); }
+.anx-home-appointment-body { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; }
+.anx-home-appointment-body > div { min-width:0; }
+.anx-home-appointment h4 { margin:0; overflow-wrap:anywhere; }
+.anx-home-handover { margin-top:12px; padding-bottom:0; }
+.anx-home-links { display:flex; flex-wrap:wrap; gap:4px 12px; }
+.anx-home-links button { padding-inline:0; }
+.anx-home-status { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:4px 0 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-subtle); }
+.anx-home-status > div { display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:4px; padding:8px 10px; overflow-wrap:anywhere; }
+.anx-home-status > div + div { border-left:1px solid var(--line); }
+.anx-home-status dt,.anx-home-latest span { color:var(--muted); font-size:.8125rem; }
+.anx-home-status dd { margin:0; font-size:1.75rem; line-height:1.1; font-weight:720; font-variant-numeric:tabular-nums; }
+.anx-home-status .is-awaiting dd { color:var(--orange-ink); }
+.anx-home-status .is-complete dd { color:#126346; }
+.anx-home-latest { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:0; }
+.anx-report-times { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:8px 12px; margin:8px 0 0; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--surface-subtle); }
+.anx-report-times dt { color:var(--muted); font-weight:650; font-size:.8125rem; }
+.anx-report-times dd { margin:2px 0 0; font-size:.875rem; overflow-wrap:anywhere; }
+.anx-care-schedule :is(h2,.care-notice[tabindex]):focus,.anx-home-schedule :is(h2,.care-notice[tabindex]):focus { outline:2px solid var(--focus); outline-offset:2px; }
+@media (min-width:768px) { .anx-calendar-days button { min-height:76px; } }
+@media (min-width:1180px) {
+  .anx-calendar-split { grid-template-columns:minmax(420px,1.4fr) minmax(0,1fr); gap:16px; }
+  .anx-calendar-split .anx-schedule-results-heading { margin-top:0; }
+}
+@media (max-width:380px) { .anx-record-list .anx-schedule-entry { grid-template-columns:46px minmax(0,1fr); gap:8px; } .anx-home-task { grid-template-columns:minmax(44px,auto) minmax(0,1fr); } .anx-home-task .care-button { grid-column:2; justify-self:start; } .anx-home-status > div { padding-inline:6px; } }

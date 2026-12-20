@@ -1,0 +1,17 @@
+/* Device compatibility only; desktop theme/layout and normal online UI stay unchanged. */
+body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.auth-shell.auth-shell, .site-shell.site-shell { min-height: 100dvh; }
+body .topbar { top: env(safe-area-inset-top, 0px); }
+input, textarea, select { scroll-margin-block: 24px; }
+.care-dialog { overscroll-behavior: contain; scroll-padding-block: 24px; }
+.app-connection-notice { margin: 0; border-radius: 0; padding: 12px max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left)); }
+.app-connection-notice p { margin: 0 0 8px; }
+@media (max-width: 700px) {
+  html :is(.site-shell, .auth-shell) :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { font-size: max(16px, 1em); }
+  .care-mobile-nav { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); }
+  .care-wizard-dialog { padding-top: max(22px, env(safe-area-inset-top)); padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+  .care-wizard-actions { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  html[data-app-keyboard="open"] .care-mobile-nav { visibility: hidden; }
+  html[data-app-keyboard="open"] .care-dialog[open] { position: fixed; top: var(--app-visible-top, 0px); bottom: auto; margin-top: 12px; margin-bottom: 12px; max-height: calc(var(--app-visible-height, 100dvh) - 24px); }
+  html[data-app-keyboard="open"] .care-wizard-dialog[open] { margin-block: 0; height: var(--app-visible-height, 100dvh); max-height: var(--app-visible-height, 100dvh); }
+}

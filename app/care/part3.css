@@ -1,0 +1,12 @@
+/* Cross-device layout rules and auxiliary settings surfaces. */
+.anx-install-guide { margin:12px 0 0; padding:0 14px; font-size:.875rem; background:var(--paper); border:1px solid var(--line); border-radius:10px; overflow-wrap:anywhere; }
+.anx-install-guide summary { min-height:44px; padding:10px 0; color:var(--green); cursor:pointer; font-weight:650; }
+.anx-install-guide li { margin-block:8px; }
+.anx-calendar-link { margin-top:12px; }
+.anx-overview-trend { display:block; }
+.anx-overview-trend .anx-health-chart { max-height:210px; }
+.anx-overview-trend .anx-panel-heading .care-text-button { padding-inline:0; }
+.anx-app .care-content:is([data-view="settings"],[data-view="security"],[data-view="members"],[data-view="profile"],[data-view="profiles"],[data-view="voice"]) { max-width:990px; }
+.anx-app[data-text-size="large"] :is(.anx-row-card strong,.anx-record-list h3,.anx-metric h3) { font-size:1.0625rem; }
+.anx-app[data-text-size="large"] .anx-overview .anx-metric-value { font-size:2rem; }
+@media (min-width:768px) and (max-width:1023px) { .anx-bottom-navigation { display:grid; } }

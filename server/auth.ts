@@ -19,15 +19,20 @@ export async function authenticateRequest(
 
   const authorization = request.headers.get("authorization") || "";
   const accessToken = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-  if (!accessToken) {
-    return { response: jsonError("AUTH_REQUIRED", "Sign in before using AI document analysis.", 401) };
+  if (!accessToken || accessToken.length > 8192) {
+    return { response: jsonError("AUTH_REQUIRED", "Sign in before using this feature.", 401) };
   }
 
   try {
     const response = await fetch(`${url}/auth/v1/user`, {
       headers: { apikey: publishableKey, Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) {
+      if (response.status !== 401 && response.status !== 403) {
+        return { response: jsonError("AUTH_UNAVAILABLE", "Unable to verify your sign-in session.", 502) };
+      }
       return { response: jsonError("AUTH_INVALID", "Your sign-in session has expired. Please sign in again.", 401) };
     }
     const user = (await response.json()) as { id?: unknown; email?: unknown };

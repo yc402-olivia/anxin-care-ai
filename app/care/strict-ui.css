@@ -1,0 +1,60 @@
+/* Keep both themes on the same grid and components. These tokens change color only. */
+:root:not([data-theme="dark"]) {
+  --workspace-wash:#f5f7fc;
+  --sidebar-wash:#fbfcff;
+  --active-wash:#deeffb;
+}
+:root[data-theme="dark"] {
+  --workspace-wash:#101521;
+  --sidebar-wash:#151e2f;
+  --active-wash:#243e58;
+  --panel-shadow:0 4px 12px rgb(0 0 0 / 14%);
+}
+.anx-app .anx-sidebar::after { content:none; }
+.anx-app .anx-stat { background:var(--tile); }
+.anx-app :is(.anx-stat,.anx-metric,.anx-icon-button,.anx-soft-button,.care-text-button)[href] { text-decoration:none; }
+.anx-app :is(button:not(:disabled),a[href],select:not(:disabled),summary,input:is([type="checkbox"],[type="radio"],[type="date"]):enabled),
+.auth-shell :is(button:not(:disabled),a[href],select:not(:disabled),summary) { cursor:pointer; }
+.anx-app :is(input:not([type]),input[type="text"],input[type="email"],input[type="number"],textarea):enabled,
+.auth-shell :is(input,textarea):enabled { cursor:text; }
+.anx-app :is(button,input,select,textarea):disabled,.auth-shell :is(button,input):disabled { cursor:not-allowed; }
+.anx-app :is(button:not(:disabled),a[href],summary):active,.auth-shell button:not(:disabled):active { transform:none; }
+.anx-app :is(a.anx-stat,a.anx-metric,.anx-link-surface,.anx-schedule-entry,.anx-dash-event) { transition:background-color 160ms,border-color 160ms,color 160ms; }
+.anx-app a.anx-stat:hover,.anx-app a.anx-metric:hover { border-color:var(--brand-primary); }
+.anx-app :is(.anx-icon-button:not(:disabled),summary):hover,.auth-shell .anx-theme-toggle:hover { background-color:var(--surface-subtle); }
+.anx-schedule-entry,.anx-link-surface { position:relative; }
+.anx-schedule-entry { cursor:default; }
+.anx-app .anx-entry-link { position:absolute; inset:0; z-index:1; border-radius:inherit; }
+.anx-app .anx-record-actions button { position:relative; z-index:2; }
+.anx-app :is(.anx-link-surface,.anx-schedule-entry):has(.anx-entry-link:hover) { border-color:var(--brand-primary); }
+.anx-dash-event:not(:last-child)::before { pointer-events:none; }
+.anx-dash-event > .anx-event-body::after { content:""; position:absolute; inset:0; border-radius:9px; z-index:1; }
+.anx-dash-event > .anx-event-body:hover { background:var(--blue-surface); border-color:var(--brand-primary); }
+.anx-dash-event > .anx-event-body:focus-visible::after { outline:2px solid var(--focus); }
+.anx-app [data-schedule-target] { scroll-margin-block:95px 86px; }
+/* Deep links can focus a static record without drawing a ring around the card. */
+.anx-app [data-schedule-target]:focus { outline:none; }
+.anx-app .anx-overview-trend { grid-column:1/-1; }
+.anx-app .anx-overview-trend .anx-chart-table { position:relative; z-index:2; }
+.anx-mobile-header-tools { display:flex; flex:none; align-items:center; gap:2px; }
+.anx-theme-toggle { min-width:44px; min-height:44px; }
+.auth-stage { position:relative; }
+.auth-stage .auth-theme { position:absolute; inset-block-start:8px; inset-inline-end:12px; }
+.anx-timeline-next { grid-column:1/-1; }
+.anx-app .anx-more-links { display:grid; gap:10px; }
+.anx-calendar-view { display:flex; gap:4px; flex-wrap:wrap; }
+.anx-calendar-view button { min-height:44px; }
+.anx-calendar-view [aria-pressed="true"] { background:var(--active-wash); color:var(--brand-primary); }
+.anx-app .anx-metric-tabs { grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); }
+.anx-app .care-profile-form[hidden] { display:none; }
+.anx-measure-unit { color:var(--muted); }
+.anx-field-error { color:var(--rose-text); }
+.anx-app .care-field input[aria-invalid="true"] { border-color:var(--rose-text); }
+.anx-health-references { margin-block-end:1rem; }
+.anx-health-review { padding:1rem; display:grid; gap:.65rem; border:1px solid var(--line); border-radius:12px; background:var(--surface-subtle); }
+.anx-health-review[data-status="review"],.anx-health-badge[data-status="review"] { background:var(--peach-surface); color:var(--peach-text); }
+.anx-health-review[data-status="alert"],.anx-health-badge[data-status="alert"] { background:var(--rose-surface); color:var(--rose-text); }
+.anx-health-review h3,.anx-health-review p { margin:0; }
+.anx-health-badge { display:inline-block; width:fit-content; max-width:100%; padding:4px 8px; margin-block:4px; border-radius:6px; background:var(--surface-subtle); color:var(--muted); font-size:.85rem; }
+.anx-app [data-health-point="review"] circle { stroke:var(--peach-text); stroke-width:2; }
+.anx-app [data-health-point="alert"] circle { stroke:var(--rose-text); stroke-width:2.5; }

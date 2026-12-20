@@ -12,6 +12,11 @@
   SUPABASE_PUBLISHABLE_KEY = "sb_publishable_w4AunzSnsc3tXvE8mVyhaA_y8XIN0wj"
 
 [[redirects]]
+  from = "/api/care-arrangements"
+  to = "/.netlify/functions/care-arrangements"
+  status = 200
+
+[[redirects]]
   from = "/api/config"
   to = "/.netlify/functions/config"
   status = 200
@@ -32,6 +37,51 @@
   status = 200
 
 [[redirects]]
+  from = "/api/families"
+  to = "/.netlify/functions/families"
+  status = 200
+
+[[redirects]]
+  from = "/api/family-members"
+  to = "/.netlify/functions/family-members"
+  status = 200
+
+[[redirects]]
+  from = "/api/elders"
+  to = "/.netlify/functions/elders"
+  status = 200
+
+[[redirects]]
+  from = "/api/elder-access"
+  to = "/.netlify/functions/elder-access"
+  status = 200
+
+[[redirects]]
+  from = "/api/care-records"
+  to = "/.netlify/functions/care-records"
+  status = 200
+
+[[redirects]]
+  from = "/api/health-measurements"
+  to = "/.netlify/functions/health-measurements"
+  status = 200
+
+[[redirects]]
+  from = "/api/space-members"
+  to = "/.netlify/functions/space-members"
+  status = 200
+
+[[redirects]]
+  from = "/api/record-history"
+  to = "/.netlify/functions/record-history"
+  status = 200
+
+[[redirects]]
+  from = "/api/care-reminders"
+  to = "/.netlify/functions/care-reminders"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
@@ -42,9 +92,22 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "microphone=(self), camera=(self)"
+    Cache-Control = "no-store"
+    Netlify-CDN-Cache-Control = "no-store"
     Content-Security-Policy = "default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 [[headers]]
   for = "/api/*"
   [headers.values]
     Cache-Control = "no-store"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Content-Type = "application/javascript"
+    Service-Worker-Allowed = "/"

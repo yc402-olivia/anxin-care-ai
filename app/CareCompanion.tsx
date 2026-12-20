@@ -2,6 +2,10 @@
 
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CareWorkspace } from "./care/CareWorkspace";
+import { CareLoginScreen } from "./care/CareLoginScreen";
+import { Camera, CalendarDays, Check, ClipboardList, FileText, Mic, Play, Share2, ShieldCheck, Square, X } from "lucide-react";
+import { BrandMark } from "./care/AppDesign";
 
 type Locale = "zh" | "nan" | "hak";
 type DocumentKind = "藥袋" | "預約單" | "衛教單";
@@ -601,7 +605,7 @@ export function CareCompanion() {
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [tasks, setTasks] = useState<CareTask[]>(() => createPreviewTasks("zh"));
-  const [summary, setSummary] = useState(copy.zh.previewSummary);
+  const [summary, setSummary] = useState<string>(copy.zh.previewSummary);
   const [notice, setNotice] = useState("");
   const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
   const [authSession, setAuthSession] = useState<Session | null>(null);
@@ -617,7 +621,7 @@ export function CareCompanion() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
-  const recordingTimerRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
+  const recordingTimerRef = useRef<number | null>(null);
   const speechPlayerRef = useRef<HTMLAudioElement | null>(null);
   const speechUrlRef = useRef<string | null>(null);
   const speechRequestRef = useRef<AbortController | null>(null);
@@ -1098,12 +1102,7 @@ export function CareCompanion() {
 
   if (!authSession && !isLocalDemo) {
     return (
-      <main className="auth-shell">
-        <section className="auth-card" aria-labelledby="login-title">
-          <div className="auth-brand"><span className="brand-mark"><span>安</span></span><strong>{t.brand}</strong></div>
-          <p className="auth-eyebrow">{t.authEyebrow}</p>
-          <h1 id="login-title">{t.authTitle}</h1>
-          <p className="auth-intro">{t.authIntro}</p>
+      <CareLoginScreen brand={t.brand} title={t.authTitle} eyebrow={t.authEyebrow} intro={t.authIntro} points={[t.authNoPassword, t.authSeparateData, t.authAnytimeSignOut]} safety={t.authSafety}>
           {authConfigured ? (
             <form className="login-form" onSubmit={sendLoginLink}>
               <label htmlFor="login-email">{t.emailLabel}</label>
@@ -1116,28 +1115,26 @@ export function CareCompanion() {
             <div className="auth-error">{t.authNotConfigured}</div>
           )}
           {authMessage && <p className={authMessageKind === "error" ? "auth-error" : "auth-message"} role="status">{authMessage}</p>}
-          <div className="auth-points"><span>✓ {t.authNoPassword}</span><span>✓ {t.authSeparateData}</span><span>✓ {t.authAnytimeSignOut}</span></div>
-          <p className="auth-safety">{t.authSafety}</p>
-        </section>
-      </main>
+      </CareLoginScreen>
     );
   }
 
   const viewerName = authSession?.user.email || t.localPreview;
 
   return (
-    <main className="site-shell" data-text-size={largeText ? "large" : "normal"}>
-      <header className="topbar">
-        <a className="brand" href="#top" aria-label={t.homeLabel}>
-          <span className="brand-mark"><span>安</span></span>
-          <span>{t.brand}</span>
-        </a>
-        <nav aria-label={t.mainNavLabel}>
-          <a href="#prepare">{t.navPrepare}</a>
-          <a href="#visit">{t.navVisit}</a>
-          <a href="#documents">{t.navDocuments}</a>
-          <a href="#result">{t.navTasks}</a>
-        </nav>
+    <CareWorkspace
+      key={authSession?.user.id || "local-preview"}
+      supabase={supabase}
+      userId={authSession?.user.id || null}
+      email={viewerName}
+      accountContact={{
+        name: typeof authSession?.user.user_metadata.full_name === "string" ? authSession.user.user_metadata.full_name : typeof authSession?.user.user_metadata.name === "string" ? authSession.user.user_metadata.name : "",
+        phone: authSession?.user.phone || (typeof authSession?.user.user_metadata.phone === "string" ? authSession.user.user_metadata.phone : ""),
+      }}
+      locale={locale}
+      largeText={largeText}
+      busy={recordingState !== "idle" || isAnalyzing}
+      controls={
         <div className="accessibility-tools">
           <label className="language-select">
             <span>{t.language}</span>
@@ -1151,33 +1148,38 @@ export function CareCompanion() {
             <span className="size-aa">A<span>A</span></span> {t.large}
           </button>
           <div className="account-menu">
-            <span className="account-avatar" aria-hidden="true">{viewerName.slice(0, 1).toUpperCase()}</span>
             <span className="account-name">{viewerName}</span>
             <button type="button" onClick={signOut}>{t.signOut}</button>
           </div>
         </div>
-      </header>
+      }
+    >
+      <nav className="care-workflow-nav" aria-label={t.mainNavLabel}>
+        <a href="#prepare">{t.navPrepare}</a>
+        <a href="#visit">{t.navVisit}</a>
+        <a href="#documents">{t.navDocuments}</a>
+        <a href="#result">{t.navTasks}</a>
+      </nav>
 
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-line" />{t.eyebrow}</p>
-          <h1>{t.titleA}<br /><em>{t.titleB}</em></h1>
+          <h2>{t.titleA} <em>{t.titleB}</em></h2>
           <p className="hero-intro">{t.intro}</p>
           <div className="hero-actions">
-            <a className="primary-button" href="#prepare">{t.start}<span aria-hidden="true">→</span></a>
-            <button className="listen-button" type="button" onClick={speakIntro}><span className="sound-bars" aria-hidden="true"><i /><i /><i /></span>{isReading ? t.stopRead : t.listen}</button>
+            <a className="primary-button" href="#prepare">{t.start}</a>
+            <button className="listen-button" type="button" onClick={speakIntro}><Play size={16} aria-hidden="true"/>{isReading ? t.stopRead : t.listen}</button>
           </div>
         </div>
 
         <div className="hero-visual" aria-label={t.heroVisualLabel}>
           <div className="summary-card">
             <div className="summary-card-top">
-              <span className="mini-brand">安</span>
+              <BrandMark/>
               <span><small>{t.brand} AI</small><strong>{t.miniReady}</strong></span>
               <span className="status-dot">{t.complete}</span>
             </div>
             <div className="doctor-note">
-              <span className="doctor-avatar">醫</span>
               <div><strong>{t.doctorOrderTitle}</strong><p>{t.doctorOrderText}</p></div>
             </div>
             <ol className="mini-tasks">
@@ -1202,7 +1204,7 @@ export function CareCompanion() {
           <div className="question-entry">
             <textarea value={question} onChange={(event) => setQuestion(event.target.value)} placeholder={t.placeholder} rows={3} />
             <div className="question-entry-actions">
-              <button type="button" className={`voice-button ${isListening ? "is-listening" : ""}`} onClick={startVoiceInput}><span>●</span>{isListening ? t.listening : t.voice}</button>
+              <button type="button" className={`voice-button ${isListening ? "is-listening" : ""}`} onClick={startVoiceInput}><Mic size={16} aria-hidden="true"/>{isListening ? t.listening : t.voice}</button>
               <button type="button" className="add-button" onClick={() => addQuestion()}>{t.add}<span>＋</span></button>
             </div>
           </div>
@@ -1211,7 +1213,7 @@ export function CareCompanion() {
             {questions.map((item, index) => (
               <div className="question-item" key={`${item}-${index}`}>
                 <span>{index + 1}</span><p>{item}</p>
-                <button type="button" aria-label={`${t.deleteQuestionLabel}：${item}`} onClick={() => setQuestions((current) => current.filter((_, itemIndex) => itemIndex !== index))}>×</button>
+                <button type="button" aria-label={`${t.deleteQuestionLabel}：${item}`} onClick={() => setQuestions((current) => current.filter((_, itemIndex) => itemIndex !== index))}><X size={18} aria-hidden="true"/></button>
               </div>
             ))}
           </div>
@@ -1260,7 +1262,7 @@ export function CareCompanion() {
             const documentCopy = t.documentKinds[item.kind];
             return (
               <button className="document-card" type="button" key={item.kind} onClick={() => chooseFiles(item.kind)}>
-                <span className="document-mark">{item.mark}</span>
+                <span className="document-mark"><Camera size={18} aria-hidden="true"/></span>
                 <span><strong>{documentCopy.label}</strong><small>{documentCopy.hint}</small></span>
                 <b>{count > 0 ? `${count} ${t.uploaded}` : "＋"}</b>
               </button>
@@ -1280,9 +1282,8 @@ export function CareCompanion() {
           </div>
         )}
         <button className="analyze-button" type="button" onClick={analyze} disabled={isAnalyzing || documents.length === 0}>
-          <span className="ai-spark">✦</span>
+          <FileText size={17} aria-hidden="true"/>
           {isAnalyzing ? t.analyzing : t.analyze}
-          <span aria-hidden="true">→</span>
         </button>
       </section>
 
@@ -1295,15 +1296,15 @@ export function CareCompanion() {
         <div className="result-layout">
           <div className="result-main">
             <div className="visit-summary">
-              <div className="summary-icon">{t.summaryMark}</div>
+              <div className="summary-icon"><ClipboardList size={18} aria-hidden="true"/></div>
               <div><span>{t.summaryLabel}</span><p>{summary}</p><small className="speech-disclosure">{t.speechDisclosure}</small></div>
-              <button type="button" onClick={() => speak(summary)}>{isReading ? "■" : "▶"}<span>{isReading ? t.stopRead : t.read}</span></button>
+              <button type="button" onClick={() => speak(summary)}>{isReading ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}<span>{isReading ? t.stopRead : t.read}</span></button>
             </div>
             <div className="task-header"><strong>{t.tasksLabel}</strong><span>{completedCount} / {tasks.length} {t.completedLabel}</span></div>
             <div className="task-list">
               {tasks.length === 0 ? <div className="task-empty">{t.noTasks}</div> : tasks.map((task, index) => (
                 <article className={`task-card ${task.done ? "is-done" : ""}`} key={task.id}>
-                  <button className="task-check" type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: !item.done } : item))} aria-label={`${task.done ? t.markUndoneLabel : t.markDoneLabel}：${task.title}`}>{task.done ? "✓" : index + 1}</button>
+                  <button className="task-check" type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: !item.done } : item))} aria-label={`${task.done ? t.markUndoneLabel : t.markDoneLabel}：${task.title}`}>{task.done ? <Check size={18} aria-hidden="true"/> : index + 1}</button>
                   <div className="task-copy"><strong>{task.title}</strong><p>{task.detail}</p></div>
                   {task.date ? <button className="calendar-one" type="button" onClick={() => downloadCalendar([task])}><span>＋</span>{t.calendarOne}</button> : <span className="today-pill">{t.everyDay}</span>}
                 </article>
@@ -1311,20 +1312,20 @@ export function CareCompanion() {
             </div>
           </div>
           <aside className="family-card">
-            <div className="family-orbit"><span>{t.familyMark}</span><i>✓</i></div>
+            <div className="family-orbit"><ShieldCheck size={19} aria-hidden="true"/></div>
             <h3>{t.familyTitle}</h3>
             <p>{t.familyText}</p>
-            <button type="button" onClick={() => downloadCalendar()}><span>▣</span>{t.calendar}</button>
-            <button type="button" className="share-button" onClick={shareSummary}><span>↗</span>{t.share}</button>
+            <button type="button" onClick={() => downloadCalendar()}><CalendarDays size={17} aria-hidden="true"/>{t.calendar}</button>
+            <button type="button" className="share-button" onClick={shareSummary}><Share2 size={17} aria-hidden="true"/>{t.share}</button>
           </aside>
         </div>
         {notice && <div className="toast" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label={t.closeNoticeLabel}>×</button></div>}
       </section>
 
       <footer>
-        <div className="footer-brand"><span className="brand-mark"><span>安</span></span><div><strong>{t.brand}</strong><small>{t.footerTagline}</small></div></div>
+        <div className="footer-brand"><BrandMark/><div><strong>{t.brand}</strong><small>{t.footerTagline}</small></div></div>
         <p><strong>{t.footerNoticeTitle}</strong>{"　"}{t.footerNoticeText}</p>
       </footer>
-    </main>
+    </CareWorkspace>
   );
 }
