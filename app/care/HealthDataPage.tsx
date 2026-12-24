@@ -53,24 +53,24 @@ export function HealthDataPage({ service, profile, context, initialMetric="blood
   const retry=()=>{setStatus("loading");setError("");setReload(x=>x+1);};
   const latest=latestMeasurement(rows,profile,metric),series=measurementSeries(rows,metric);
   const unit=metric==="pulse"?"次/分":metrics[metric].unit;
-  return <section className="anx-health-page">
-    <div className="anx-metric-tabs" role="group" aria-label="健康指標">{healthMetrics.map(key=><button type="button" key={key} aria-pressed={metric===key} onClick={()=>{if(key===metric)return;setStatus("loading");setError("");setMetric(key);setTarget(undefined);setNotice("");writeCareRoute({view:"health",space:profile,metric:key},true);}}>{metrics[key].label}</button>)}</div>
+  return <section className="anx-health-page" data-metric={metric}>
+    <div className="anx-metric-tabs" role="group" aria-label="健康指標">{healthMetrics.map(key=><button type="button" key={key} data-metric={key} aria-pressed={metric===key} onClick={()=>{if(key===metric)return;setStatus("loading");setError("");setMetric(key);setTarget(undefined);setNotice("");writeCareRoute({view:"health",space:profile,metric:key},true);}}><AppIcon name={key==="blood_pressure"?"heart":key==="weight"?"chart":"activity"}/>{metrics[key].label}</button>)}</div>
     {service.mode==="demo"&&<DemoLabel />}
-    <details className="anx-health-references"><summary>參考範圍說明</summary><p>{metrics[metric].reference}</p><p>一般參考不等於個人照護目標。自動提示僅在符合情境的合成預覽中測試，尚待醫療專業審核。</p><ul>{metrics[metric].sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.organization} · {source.version}</a></li>)}</ul></details>
-    <div className="anx-health-layout"><section className="anx-panel anx-latest-measure" aria-labelledby="anx-latest-measure-title">
-      <div className="anx-panel-heading"><h2 id="anx-latest-measure-title">最近 7 天最新量測</h2>{context?.can_contribute&&<button type="button" className="care-button" onClick={()=>setEditor(true)}><AppIcon name="plus" />新增量測紀錄</button>}</div>
+    <div className="anx-health-layout"><div className="anx-health-reading-column"><section className="anx-panel anx-latest-measure" aria-labelledby="anx-latest-measure-title">
+      <div className="anx-panel-heading"><div className="anx-measure-heading"><span className="anx-measure-symbol"><AppIcon name={metric==="blood_pressure"?"heart":metric==="weight"?"chart":"activity"}/></span><h2 id="anx-latest-measure-title">最近 7 天最新量測</h2></div></div>
       {notice&&<p role="status" className="care-notice">{notice}</p>}
       {status==="loading"?<p role="status">正在讀取健康數據…</p>:error?<div role="alert"><p>{error}</p><button type="button" className="care-text-button" onClick={retry}>重新讀取</button></div>:<>
         <MeasurementSummary row={latest} unit={unit} />
         {!latest&&<p className="anx-form-help">最近 7 天沒有{metrics[metric].label}紀錄。{context?.can_contribute?"可新增一筆量測。":""}</p>}
       </>}
-    </section>
+      {context?.can_contribute&&<button type="button" className="care-button anx-measure-add" onClick={()=>setEditor(true)}><AppIcon name="plus" />新增量測紀錄</button>}
+    </section><details className="anx-health-references"><summary>參考範圍說明</summary><p>{metrics[metric].reference}</p><p>一般參考不等於個人照護目標。自動提示僅在符合情境的合成預覽中測試，尚待醫療專業審核。</p><ul>{metrics[metric].sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.organization} · {source.version}</a></li>)}</ul></details></div>
     {status==="ready"&&latest&&<section className="anx-panel anx-chart-card" aria-labelledby="anx-measure-trend-title">
       <header><h2 id="anx-measure-trend-title" className="anx-trend-title">最近 7 天趨勢</h2><p>平均：{series.count?<strong>{metric==="blood_pressure"?`${series.average} / ${series.secondaryAverage}`:series.average} {unit}</strong>:"—"} · {series.count} 筆有效量測{series.excluded>0?` · ${series.excluded} 筆未納入`:""}</p></header>
-      <MeasurementChart rows={rows} metric={metric} />
+      <MeasurementChart rows={rows} metric={metric}/>
     </section>}</div>
     {status==="ready"&&target&&!rows.some(row=>row.id===target)&&<p role="alert" className="care-notice care-notice-error">找不到此量測，可能超過目前可讀取的七天範圍或沒有存取權限。</p>}
-    {status==="ready"&&rows.length>0&&<section className="anx-panel"><h2>近期量測紀錄</h2><ul className="anx-record-list">{rows.map(row=><li className="anx-panel" key={row.id} ref={target===row.id?targetRow:undefined} data-schedule-target={row.id===target?true:undefined} tabIndex={row.id===target?-1:undefined}><MeasurementSummary row={row} unit={unit}/></li>)}</ul></section>}
+    {status==="ready"&&rows.length>0&&<section className="anx-measure-history"><h2>近期量測紀錄</h2><ul className="anx-record-list">{rows.map(row=><li className="anx-panel" key={row.id} ref={target===row.id?targetRow:undefined} data-schedule-target={row.id===target?true:undefined} tabIndex={row.id===target?-1:undefined}><MeasurementSummary row={row} unit={unit}/></li>)}</ul></section>}
     {editor&&<CareDialog title={`新增${metrics[metric].label}量測`} closeLabel="關閉量測表單" busy={entryBusy} onClose={()=>setEditor(false)}><MeasurementEntry metric={metric} service={service} profile={profile} onClose={()=>setEditor(false)} onBusy={setEntryBusy} onSaved={quality=>{setEditor(false);setNotice(quality==="UNVERIFIED"?"已保留未驗證原始紀錄，未納入趨勢。":quality==="FAILED"?"量測失敗紀錄已儲存。":"量測紀錄已儲存。");retry();}} /></CareDialog>}
   </section>;
 }

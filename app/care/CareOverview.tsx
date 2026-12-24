@@ -37,6 +37,6 @@ export function CareOverview({schedule,...header}:OverviewProps){
     {stateNotice||<MeasurementChart rows={rows.filter(row=>row.measurement_type==="blood_pressure")} metric="blood_pressure" compact/>}
   </section>;
   return <ElderOverview {...header} todayTasks={<CareSchedulePage {...schedule} mode="home" homePanels={{
-    healthStat:<DashboardStat tone="blue" label="健康紀錄" value={status==="loading"?"讀取中":status==="error"?"無法讀取":filled?"有量測紀錄":"尚無量測"} note={status==="ready"?`最近七天 · ${filled} 項指標有紀錄`:"只顯示已儲存的量測紀錄"} href={status==="ready"?healthHref("blood_pressure"):undefined}/>,health,trend,
+    healthStat:<DashboardStat tone="blue" label="健康紀錄" value={status==="loading"?"讀取中":status==="error"?"無法讀取":filled} suffix={status==="ready"?"項指標":undefined} note={status==="ready"?(filled?"最近七天有量測紀錄":"最近七天尚無量測"):"只顯示已儲存的量測紀錄"} href={status==="ready"?healthHref("blood_pressure"):undefined}/>,health,trend,
   }}/>}/>;
 }

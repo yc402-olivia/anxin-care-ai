@@ -7,7 +7,7 @@ const storageKey="anxincare-appearance-v1";
 const AppearanceContext=createContext<{mode:Appearance;choose:(mode:Appearance)=>void}>({mode:"light",choose:()=>{}});
 function applyAppearance(mode:Appearance){
   document.documentElement.dataset.theme=mode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",mode==="dark"?"#101521":"#f6f8ff");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",mode==="dark"?"#101c24":"#f1f5f6");
 }
 export function AppearanceProvider({children}:{children:ReactNode}){
   const [mode,setMode]=useState<Appearance>("light");

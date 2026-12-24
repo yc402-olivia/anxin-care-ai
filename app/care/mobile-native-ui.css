@@ -1,0 +1,269 @@
+/* Phone-specific refinement. Desktop retains the Premium HealthTech workspace.
+   Keep native input, dialog, focus, zoom and all care/safety logic intact. */
+@media (max-width:700px) {
+  html:has(.anx-app) {
+    scroll-behavior:auto;
+    scroll-padding-top:calc(80px + env(safe-area-inset-top));
+    scroll-padding-bottom:calc(106px + env(safe-area-inset-bottom));
+  }
+  body:has(.anx-app .care-dialog[open]) { overflow:hidden; }
+  .anx-app.anx-app { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
+  .anx-app .anx-header {
+    position:sticky; inset-block-start:env(safe-area-inset-top,0px); min-height:60px;
+    padding:6px 10px; gap:4px; background:var(--sidebar-wash); border-bottom:1px solid var(--line);
+  }
+  .anx-app .anx-header .anx-icon-button { width:44px; height:44px; min-width:44px; min-height:44px; padding:9px; }
+  .anx-app .anx-header .anx-mobile-back { align-self:center; color:var(--brand-primary); }
+  .anx-app .anx-header .anx-mobile-back svg { width:23px; height:23px; }
+  .anx-app .anx-header-title { align-items:flex-start; gap:3px; padding-inline:1px 4px; min-width:0; }
+  .anx-app .anx-header-title > :is(h1,span:first-child) {
+    font-size:1.05rem; line-height:1.3; font-weight:730; letter-spacing:-.02em;
+    white-space:normal; overflow-wrap:anywhere;
+  }
+  .anx-app .anx-header-title small { font-size:.78rem; font-weight:580; line-height:1.3; }
+  .anx-app .anx-header-title .anx-role { font-size:.72rem; padding:2px 7px; }
+  .anx-app .anx-mobile-header-tools { gap:0; }
+  .anx-app .anx-header .anx-brand-button { padding-inline:5px; border-radius:12px; min-width:0; }
+  .anx-app .anx-header .anx-logo { gap:7px; }
+  .anx-app .anx-header .anx-logo-symbol { width:31px; height:31px; }
+  .anx-app .anx-header .anx-logo-text strong { font-size:1.06rem; }
+  .anx-app .anx-header .anx-logo-text small { font-size:.69rem; }
+  .anx-app .care-content,.anx-app .care-content[data-view="spaces"] {
+    padding:16px 14px 26px; min-width:0; width:100%;
+  }
+  .anx-app .care-content[data-view="home"] { padding-block-start:14px; }
+  .anx-app .care-content > :last-child { margin-bottom:0; }
+  .anx-app .care-page-heading h1,.anx-workspaces-heading h1 { font-size:1.55rem; letter-spacing:-.04em; }
+  .anx-app[data-text-size="large"] .anx-header-title > :is(h1,span:first-child) { font-size:1.125rem; }
+  .anx-app :is(.care-button,.anx-soft-button,.anx-voice-cta) { min-height:48px; border-radius:15px; }
+  .anx-app :is(button,a):focus-visible { outline-offset:2px; }
+  .anx-app .care-text-button { min-height:44px; }
+  .anx-app .anx-bottom-navigation {
+    inset:auto max(10px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    padding:5px; gap:2px; border-radius:30px; box-shadow:0 8px 24px rgb(16 42 48 / 22%);
+  }
+  .anx-app .anx-bottom-navigation button { min-height:52px; font-size:.71rem; line-height:1.18; gap:4px; }
+  .anx-app .anx-bottom-navigation button > span { width:28px; height:28px; }
+  .anx-app .anx-bottom-navigation button[aria-current="page"] { font-weight:720; }
+  .anx-app .anx-bottom-navigation button:active:not(:disabled):not([aria-current="page"]) { background:rgb(255 255 255 / 12%); }
+  .anx-app .anx-bottom-navigation.anx-account-navigation button { font-size:.76rem; gap:5px; }
+  .anx-app[data-text-size="large"] .anx-bottom-navigation button { font-size:.85rem; }
+  /* All warnings remain on the global preview bar. Avoid repeating them at
+     the top of every synthetic page; the real site has no preview bar. */
+  body .anx-preview-chrome .care-preview-banner { padding:7px 12px; font-size:.75rem; line-height:1.4; }
+  .anx-preview-chrome .anx-preview-tools { padding:0 12px; font-size:.75rem; }
+  .anx-preview-chrome .anx-preview-tools > summary { padding:6px 0; min-height:28px; }
+  .anx-preview-chrome ~ .anx-app .anx-demo-label { display:none; }
+  .anx-app .anx-preview-demo { margin-inline-end:5px; }
+
+  /* Home: remove redundant full-width search row, keep the real search in
+     the toolbar, and bring the next scheduled action into the first screen. */
+  .anx-app .anx-overview .anx-dashboard-heading {
+    display:flex; align-items:center; justify-content:space-between; gap:10px 8px;
+    padding:0; border:0; margin:0 0 14px;
+  }
+  .anx-app .anx-dashboard-date { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; min-width:0; }
+  .anx-app .anx-dashboard-date strong { font-size:1.7rem; line-height:1.12; }
+  .anx-app .anx-dashboard-date span { font-size:.78rem; }
+  .anx-app .anx-dashboard-heading .anx-dashboard-space { min-height:44px; gap:6px; padding-inline:10px 4px; max-width:100%; }
+  .anx-app .anx-dashboard-space > span { font-size:.75rem; }
+  .anx-app .anx-dashboard-space select { min-width:87px; max-width:150px; min-height:44px; font-size:16px; }
+  .anx-app .anx-priority-card { padding:16px; border-radius:22px; gap:12px; }
+  .anx-app .anx-priority-head { gap:5px 9px; display:grid; grid-template-columns:40px minmax(0,1fr) auto; }
+  .anx-app .anx-priority-icon { width:40px; height:40px; border-radius:13px; }
+  .anx-app .anx-priority-head h2 { font-size:1rem; }
+  .anx-app .anx-priority-head p { font-size:.71rem; }
+  .anx-app .anx-priority-list { margin:0; min-height:44px; font-size:.76rem; }
+  .anx-app .anx-priority-main { gap:12px; }
+  .anx-app .anx-priority-next { min-height:60px; padding:10px; border-radius:15px; }
+  .anx-app .anx-priority-next strong { font-size:.95rem; }
+  .anx-app .anx-priority-next small { font-size:.75rem; }
+  .anx-app .anx-stat { min-height:130px; border-radius:19px; padding:12px; }
+  .anx-app .anx-overview .anx-stat.tone-blue { min-height:98px; }
+  .anx-app .anx-overview .anx-panel { border-radius:20px; padding:15px; }
+
+  /* Workspace picker: the full card remains a single accessible button.
+     Compact native list rows show several spaces before scrolling. */
+  .anx-app .anx-workspaces-heading { margin:4px 0 18px; gap:12px; align-items:stretch; }
+  .anx-app .anx-workspaces-heading p { font-size:.86rem; margin-top:4px; }
+  .anx-app .anx-workspaces-actions { display:grid; grid-template-columns:1fr 1fr; width:100%; gap:10px; }
+  .anx-app .anx-workspaces-actions button { white-space:normal; min-width:0; min-height:48px; border-radius:14px; padding:8px 12px; justify-content:center; }
+  .anx-app .anx-workspaces-grid { grid-template-columns:minmax(0,1fr); gap:11px; }
+  .anx-app .anx-workspace-card {
+    display:grid; grid-template-columns:46px minmax(0,1fr) 34px; grid-template-rows:auto;
+    align-items:center; gap:12px; padding:14px; min-height:94px; border-radius:19px;
+  }
+  .anx-app .anx-workspace-card-top { display:contents; }
+  .anx-app .anx-workspace-symbol { grid-column:1; grid-row:1; width:46px; height:46px; border-radius:15px; }
+  .anx-app .anx-workspace-card-copy { grid-column:2; grid-row:1; gap:5px; min-width:0; }
+  .anx-app .anx-workspace-card-copy strong { font-size:1.14rem; font-weight:700; }
+  .anx-app .anx-workspace-card-copy .anx-role { font-size:.76rem; }
+  .anx-app .anx-workspace-card-top .anx-workspace-arrow { grid-column:3; grid-row:1; width:34px; height:34px; margin:0; padding:9px; }
+
+  /* Schedule and medication controls use predictable, thumb-sized rows. */
+  .anx-app .anx-schedule-tools { padding:12px; margin-bottom:12px; border-radius:18px; }
+  .anx-app .anx-schedule-tools .care-arrangements-toolbar { gap:8px; }
+  .anx-app .anx-schedule-tools .care-field { min-width:min(100%,138px); }
+  .anx-app .anx-schedule-tools .care-field input { min-height:48px; }
+  .anx-app .anx-schedule-tools .care-button { min-height:48px; font-size:.9rem; }
+  .anx-app .anx-day-summary { margin-bottom:14px; gap:8px; }
+  .anx-app .anx-day-summary > div { padding:10px; border-radius:16px; gap:7px; }
+  .anx-app .anx-day-summary dt { font-size:.75rem; font-weight:650; }
+  .anx-app .anx-schedule-results-heading { margin:12px 0 10px; gap:8px; }
+  .anx-app .anx-schedule-results-heading h2 { font-size:1.02rem; flex:1 1 auto; }
+  .anx-app .anx-schedule-results-heading .care-field { min-width:122px; width:auto; }
+  .anx-app .anx-schedule-results-heading .care-field select { min-height:46px; }
+  .anx-app .anx-record-list { gap:10px; }
+  .anx-app .anx-record-list > .anx-schedule-entry { padding:13px; border-radius:19px; }
+  .anx-app .anx-schedule-entry-main .anx-record-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .anx-app .anx-schedule-entry-main .anx-record-actions .care-text-button { min-height:46px; flex:1 1 auto; text-align:center; justify-content:center; }
+  .anx-app .anx-schedule-entry-main .anx-record-actions .anx-report-action { flex-basis:100%; }
+  .anx-app .anx-report-times { grid-template-columns:minmax(0,1fr); gap:0; padding:7px 10px; }
+  .anx-app .anx-report-times > div { padding:7px 0; }
+  .anx-app .anx-report-times > div + div { border-top:1px solid var(--line); }
+  .anx-app .anx-report-times dt { font-size:.75rem; }
+  .anx-app .anx-report-times dd { font-size:.85rem; }
+  .anx-app [data-schedule-target] { scroll-margin-block:85px 104px; }
+  .anx-app .anx-schedule-calendar { border-radius:20px; padding:12px; }
+  .anx-app .anx-calendar-view { width:100%; justify-content:stretch; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .anx-app .anx-calendar-view button { min-height:44px; }
+  .anx-app .anx-calendar-toolbar { padding-block:10px; }
+  .anx-app .anx-calendar-toolbar .anx-icon-button { background:var(--surface-subtle); }
+  .anx-app .anx-calendar-days button { min-height:49px; }
+
+  /* Metric tabs are compact but visible, rather than concealing indicators
+     behind a horizontal gesture. Put the trend next to the latest value. */
+  .anx-app .anx-health-page .anx-metric-tabs { padding:5px; gap:3px; margin-bottom:12px; border-radius:19px; }
+  .anx-app .anx-health-page .anx-metric-tabs button { min-height:51px; font-size:.82rem; }
+  .anx-app .anx-health-reading-column { display:contents; }
+  .anx-app .anx-health-layout { gap:12px; }
+  .anx-app .anx-health-layout .anx-latest-measure { order:0; padding:16px; border-radius:20px; }
+  .anx-app .anx-health-layout .anx-chart-card { order:1; padding:15px; border-radius:20px; }
+  .anx-app .anx-health-layout .anx-health-references { order:2; }
+  .anx-app .anx-latest-measure .anx-measure-add { margin-top:15px; width:100%; justify-content:center; }
+  .anx-app .anx-latest-measure .anx-measure-value { margin-block:10px 6px; font-size:2.7rem; }
+  .anx-app .anx-panel-heading .anx-measure-symbol { width:40px; height:40px; border-radius:13px; }
+  .anx-app .anx-measure-heading h2 { font-size:1.02rem; }
+  .anx-app .anx-chart-card .anx-health-chart { max-height:255px; }
+  .anx-app .anx-category-list { gap:10px; }
+  .anx-app .anx-category-list .anx-row-card { min-height:110px; padding:13px; border-radius:19px; gap:10px 6px; }
+  .anx-app .anx-category-list .anx-category-symbol { width:41px; height:41px; border-radius:13px; }
+  .anx-app .anx-records-page .anx-records-voice { min-height:57px; padding:12px 16px; }
+  .anx-app .anx-date-picker { min-height:52px; margin-bottom:12px; }
+  .anx-app .anx-date-picker label { font-size:.98rem; }
+  .anx-app .anx-section-label { margin:14px 0 10px; }
+  .anx-app .care-content > .anx-legacy-details { margin-bottom:12px; }
+  .anx-app .anx-voice-page { gap:12px; }
+  .anx-app .anx-voice-console { min-height:0; padding:18px; }
+  .anx-app .anx-voice-console .anx-voice-cta { width:100%; min-height:52px; margin-top:8px; }
+  .anx-app .anx-voice-page > .care-text-button { justify-self:stretch; }
+  .anx-app .care-quick-actions .care-action { border-radius:14px; min-height:50px; }
+  .anx-app .anx-member-page .anx-record-list > .anx-panel { border-radius:19px; padding:16px; }
+  .anx-app .anx-member-page > .care-button { width:100%; justify-content:center; }
+  .anx-app .anx-appearance { padding:16px; gap:14px; }
+  .anx-app .care-settings-grid { gap:12px; }
+  .anx-app .care-card { padding:16px; border-radius:20px; }
+  .anx-app .care-settings-controls .accessibility-tools { gap:8px; }
+  .anx-app .care-settings-controls .accessibility-tools :is(.language-select,.size-button) { min-height:44px; }
+  .anx-app .language-select > span { display:inline; }
+  .anx-app .language-select select,.anx-app .anx-dashboard-space select {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2352636d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size:16px 16px; background-repeat:no-repeat; background-position:right 7px center;
+  }
+  :root[data-theme="dark"] .anx-app :is(.language-select,.anx-dashboard-space) select {
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23bbccd0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size:16px 16px; background-repeat:no-repeat; background-position:right 7px center;
+  }
+  .anx-app .language-select select { min-width:70px; padding-right:25px !important; min-height:44px; }
+  .anx-app .care-form-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .anx-app .care-assistant { padding:16px 14px 30px; }
+  .anx-app .care-assistant :is(.workflow-section,.result-section,.summary-card) { padding:16px; border-radius:19px; }
+  .anx-app .care-assistant :is(.primary-button,.recording-button,.analyze-button) { min-height:48px; }
+
+  /* Modal sheets keep the real <dialog> behavior (including focus trapping).
+     Scroll the body rather than the header, and keep form actions reachable. */
+  .anx-app .care-dialog[open] {
+    position:fixed; inset:auto 0 0; display:flex; flex-direction:column; margin:0; width:100%; max-width:none;
+    max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top) - 12px)); height:auto; overflow:hidden;
+    border-radius:26px 26px 0 0; border-width:1px 0 0; padding:0; box-shadow:0 -8px 36px rgb(16 42 48 / 18%);
+    scroll-padding:0; animation:anx-sheet-enter 180ms ease-out;
+  }
+  .anx-app .care-dialog[open]::backdrop { background:rgb(12 28 36 / 52%); }
+  .anx-app .care-dialog[open] > header { flex:none; position:relative; top:auto; min-height:64px; padding:9px max(16px,env(safe-area-inset-right)) 9px max(16px,env(safe-area-inset-left)); }
+  .anx-app .care-dialog[open] > header h2 { font-size:1.13rem; }
+  .anx-app .care-dialog[open] > header .care-icon-button { width:44px; min-height:44px; border-radius:50%; background:var(--surface-subtle); color:var(--ink); }
+  .anx-app .care-dialog[open] .care-dialog-body {
+    flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    scroll-padding-block:12px 98px; -webkit-overflow-scrolling:touch;
+  }
+  .anx-app .care-dialog[open] .care-profile-form fieldset { gap:15px; }
+  .anx-app .care-dialog[open] .care-field :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { font-size:16px; min-height:48px; }
+  .anx-app .care-dialog[open] :is(.care-form-actions,.care-wizard-actions) {
+    position:sticky; bottom:calc(-1 * max(16px,env(safe-area-inset-bottom))); z-index:2;
+    padding:12px 16px max(14px,env(safe-area-inset-bottom)); margin:20px -16px -16px;
+    background:var(--paper); border-top:1px solid var(--line); gap:8px; flex-wrap:wrap;
+  }
+  .anx-app .care-dialog[open] .care-form-actions .care-button { flex:1 1 112px; min-height:48px; }
+  .anx-app .care-dialog[open] .care-dialog-body > .care-button:last-child { width:100%; justify-content:center; }
+  .anx-app .care-dialog[open] .anx-more-links { gap:7px; margin:0; }
+  .anx-app .anx-more-sheet[open] .anx-more-links > button { min-height:53px; padding:12px 14px; border-radius:15px; }
+  .anx-app .care-wizard-dialog[open] {
+    height:calc(100dvh - env(safe-area-inset-top)); max-height:calc(100dvh - env(safe-area-inset-top)); border-radius:0;
+  }
+  .anx-app .care-wizard-dialog[open] .care-wizard-progress { margin-bottom:14px; }
+  .anx-app .care-wizard-dialog[open] .care-wizard-fields { gap:14px; }
+  .anx-app .care-wizard-dialog[open] .care-dialog-body { display:flex; flex-direction:column; }
+  .anx-app .care-wizard-dialog[open] .care-creation-wizard { display:flex; flex-direction:column; flex:1 0 auto; min-height:100%; }
+  .anx-app .care-wizard-dialog[open] .care-creation-wizard > fieldset { flex:0 0 auto; }
+  .anx-app .care-wizard-dialog[open] .care-wizard-actions { margin-top:auto; flex:none; }
+  .anx-app .care-wizard-dialog[open] .care-wizard-actions .care-button-secondary { flex:.75 1 88px; }
+  .anx-app .care-wizard-dialog[open] .care-wizard-actions .care-button:not(.care-button-secondary) { flex:1.45 1 152px; }
+  html[data-app-keyboard="open"] .anx-app.anx-app { padding-bottom:24px; }
+  html[data-app-keyboard="open"] .anx-app .anx-bottom-navigation { visibility:hidden; }
+  html[data-app-keyboard="open"] .anx-app .care-dialog[open] {
+    inset:var(--app-visible-top,0px) 0 auto; max-height:var(--app-visible-height,100dvh); margin:0; animation:none;
+  }
+  html[data-app-keyboard="open"] .anx-app .care-wizard-dialog[open] { height:var(--app-visible-height,100dvh); }
+  html[data-app-keyboard="open"] .anx-app .care-dialog[open] .care-form-actions { position:static; }
+
+  /* Full-width app sign-in screen rather than a desktop card inside a viewport. */
+  .auth-shell.auth-shell { padding:0; background:var(--paper); }
+  .auth-shell .auth-stage { display:grid; align-content:start; align-items:start; background:var(--paper); padding:18px 20px 30px; }
+  .auth-shell .auth-stage .auth-theme { inset-block-start:12px; inset-inline-end:16px; }
+  .auth-shell .auth-card:not(.auth-loading) { padding:6px 0 16px; background:transparent; border:0; border-radius:0; box-shadow:none; }
+  .auth-shell .auth-mobile-brand { margin:0 0 26px; padding-inline-end:54px; }
+  .auth-shell .auth-eyebrow { margin:0 0 8px; }
+  .auth-shell .auth-card h1 { font-size:1.85rem; line-height:1.18; }
+  .auth-shell .auth-intro { margin:10px 0 20px; }
+  .auth-shell .auth-card .login-form input { min-height:50px; font-size:16px; }
+  .auth-shell .auth-card :is(.login-form button,.auth-preview-enter) { min-height:52px; }
+  .auth-shell .auth-points { margin-top:16px; gap:7px 12px; }
+}
+@media (max-width:360px) {
+  .anx-app .anx-header { padding-inline:5px; gap:2px; }
+  .anx-app .care-content,.anx-app .care-content[data-view="spaces"] { padding-inline:12px; }
+  .anx-app .anx-header-title > :is(h1,span:first-child) { font-size:1rem; }
+  .anx-app .anx-bottom-navigation { inset-inline:6px; }
+  .anx-app .anx-bottom-navigation button { font-size:.68rem; }
+  .anx-app .anx-priority-head { grid-template-columns:36px minmax(0,1fr) auto; gap:5px; }
+  .anx-app .anx-priority-icon { width:36px; height:36px; }
+  .anx-app .anx-priority-list { font-size:.7rem; }
+  .anx-app .anx-priority-head h2 { font-size:.93rem; }
+  .anx-app .anx-priority-head p { font-size:.67rem; }
+  .anx-app .anx-workspace-card { grid-template-columns:42px minmax(0,1fr) 30px; padding:12px; gap:10px; }
+  .anx-app .anx-workspace-symbol { width:42px; height:42px; }
+  .anx-app .anx-workspace-card-top .anx-workspace-arrow { width:30px; height:30px; }
+  .anx-app .anx-day-summary { gap:6px; }
+  .anx-app .anx-day-summary > div { padding:8px; }
+  .anx-app .anx-day-summary dt { font-size:.72rem; }
+  .anx-app .anx-schedule-tools .care-arrangements-toolbar { display:grid; grid-template-columns:minmax(0,1fr); }
+  .anx-app .anx-schedule-tools .care-field { min-width:0; }
+  .anx-app .anx-schedule-tools .care-button { width:100%; }
+  .anx-app .anx-health-page .anx-metric-tabs button { font-size:.76rem; }
+  .auth-shell .auth-stage { padding-inline:16px; }
+}
+@keyframes anx-sheet-enter { from { opacity:.6; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) {
+  .anx-app .care-dialog[open] { animation:none; }
+}

@@ -294,11 +294,13 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
     if(!selected){openSpaceChooser();return;}
     navigate(next==="assistant"?"voice":next);
   };
-  const navCurrent=tab==="calendar"?"reminders":tab==="health"?"records":tab==="voice"?"assistant":["members","security","profile","profiles"].includes(tab)?"settings":tab;
+  // Pages reached from More belong to that mobile navigation section.
+  const navCurrent=tab==="voice"||tab==="assistant"?"assistant":tab==="home"||tab==="records"||tab==="reminders"?tab:"settings";
   const inSpace=Boolean(selected)&&tab!=="spaces";
+  const returnLabel=tab==="home"||!selected?"返回照護空間":tab==="profile"?"返回家庭成員":tab==="security"?"返回設定":"返回總覽";
 
   return (
-    <main className="site-shell care-shell anx-app" data-text-size={largeText ? "large" : "normal"}>
+    <main className="site-shell care-shell anx-app" data-screen={tab} data-text-size={largeText ? "large" : "normal"}>
       <aside className="anx-sidebar">
         <button type="button" className="anx-brand-button" aria-label="AnxinCare，返回主頁" disabled={busy} onClick={returnToMainPage}><AppLogo /></button>
         {inSpace&&<button type="button" className="anx-workspace-switch" disabled={busy} onClick={openSpaceChooser}><AppIcon name="workspace"/>切換照護空間<AppIcon name="arrow"/></button>}
@@ -312,10 +314,10 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
           <button type="button" className="anx-icon-button" aria-label="通知" onClick={()=>setInfoDialog("notifications")}><AppIcon name="bell"/></button>
         </div>
         {tab === "spaces" ? <button type="button" className="anx-brand-button" aria-label="AnxinCare，返回主頁" disabled={busy} onClick={returnToMainPage}><AppLogo /></button> : <>
-          <button type="button" className="anx-icon-button" aria-label={tab==="home"?"返回照護空間":"返回上一頁"} disabled={busy} onClick={() => navigate(tab==="home"||!selected?"spaces":tab==="security"?"settings":tab==="profile"?"members":"home")}><AppIcon name="back" /></button>
+          <button type="button" className="anx-icon-button anx-mobile-back" aria-label={returnLabel} disabled={busy} onClick={() => navigate(tab==="home"||!selected?"spaces":tab==="security"?"settings":tab==="profile"?"members":"home")}><AppIcon name="back" /></button>
           <div className="anx-header-title anx-context-title">{tab==="home"?<h1>照護總覽</h1>:<span>{pageTitle}</span>}{tab==="home"?<RoleBadge role={selectedRole} />:selected&&<small>{selected.name}</small>}</div>
         </>}
-        <div className="anx-mobile-header-tools">{inSpace&&<button type="button" className="anx-icon-button" aria-label="切換照護空間" title="切換照護空間" disabled={busy} onClick={openSpaceChooser}><AppIcon name="workspace"/></button>}<ThemeToggle/><button type="button" className="anx-icon-button" aria-label="通知" onClick={() => setInfoDialog("notifications")}><AppIcon name="bell" /></button></div>
+        <div className="anx-mobile-header-tools">{inSpace&&(tab==="home"?<button type="button" className="anx-icon-button" aria-label="搜尋紀錄、用藥或行程" title="搜尋紀錄、用藥或行程" disabled={!permission||busy} onClick={()=>setSearchOpen(true)}><Search size={21} aria-hidden="true"/></button>:<button type="button" className="anx-icon-button" aria-label="切換照護空間" title="切換照護空間" disabled={busy} onClick={openSpaceChooser}><AppIcon name="workspace"/></button>)}<ThemeToggle/><button type="button" className="anx-icon-button" aria-label="通知" onClick={() => setInfoDialog("notifications")}><AppIcon name="bell" /></button></div>
       </header>
 
       {tab !== "assistant" && <div id="care-content" className="care-content" data-view={tab}>
@@ -334,7 +336,7 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
 
         {tab === "home" && <>
           {state === "ready" && !active.length && <CareEmpty title={t.noProfiles}><button type="button" className="care-button" onClick={() => openEditor("new")}>＋ {t.addProfile}</button></CareEmpty>}
-          {selected && <><button type="button" className="anx-header-search anx-mobile-search" disabled={!permission||busy} onClick={()=>setSearchOpen(true)}><Search size={19} aria-hidden="true"/>搜尋紀錄、用藥或行程</button>
+          {selected && <>
           {permission&&<CareOverview key={`${userId}:${selected.id}`} profile={selected} profiles={active} onSwitch={switchSubject} demo={selectedDemo} role={selectedRole}
             schedule={{service,profile:selected.id,context:permission}}/>}</>}
         </>}
@@ -381,9 +383,9 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
       </div>}
 
       <div hidden={tab !== "assistant"} className="care-assistant"><header className="anx-assistant-heading"><p className="anx-kicker">看診工具</p><h1>看診助手</h1></header>{children}</div>
-      {inSpace?<AppNavigation current={navCurrent} disabled={busy} onNavigate={navigatePrimary} />:<AccountNavigation current={tab} busy={busy} onNavigate={openDesktopTab}/>}
+      {inSpace?<AppNavigation current={navCurrent} disabled={busy} moreOpen={infoDialog==="more"} onNavigate={navigatePrimary} />:<AccountNavigation current={tab} busy={busy} onNavigate={openDesktopTab}/>}
       {searchOpen&&selected&&permission&&<WorkspaceSearch key={selected.id} service={service} profile={selected.id} name={selected.name} onClose={()=>setSearchOpen(false)} onSchedule={item=>{window.location.hash=careHref({view:scheduleOwner(item.rule.schedule_type),space:selected.id,date:item.day,item:item.schedule_id});}} onRecords={(group,id,day)=>{window.location.hash=careHref({view:"records",space:selected.id,group,date:day,item:id});}}/>}
-      {infoDialog==="more"&&<CareDialog title="更多功能" closeLabel="關閉更多功能" onClose={()=>setInfoDialog(null)}><div className="anx-more-links">
+      {infoDialog==="more"&&<CareDialog title="更多功能" closeLabel="關閉更多功能" className="anx-more-sheet" onClose={()=>setInfoDialog(null)}><div className="anx-more-links">
         {selected&&<><button type="button" onClick={()=>navigate("medication")}><AppIcon name="pill"/>用藥管理<AppIcon name="arrow"/></button><button type="button" onClick={()=>navigate("health")}><AppIcon name="chart"/>健康紀錄<AppIcon name="arrow"/></button><button type="button" onClick={()=>navigate("calendar")}><AppIcon name="calendar"/>行事曆<AppIcon name="arrow"/></button>{canManage&&<button type="button" onClick={()=>navigate("members")}><AppIcon name="users"/>家庭成員<AppIcon name="arrow"/></button>}</>}
         <button type="button" onClick={()=>navigate("settings")}><AppIcon name="settings"/>設定<AppIcon name="arrow"/></button>
         <button type="button" onClick={()=>navigate("spaces")}><AppIcon name="users"/>我的照護空間<AppIcon name="arrow"/></button>

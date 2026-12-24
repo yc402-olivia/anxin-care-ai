@@ -9,6 +9,10 @@
 @import "./care/reference-dashboard.css";
 @import "./care/strict-ui.css";
 @import "./care/workspace-selection.css";
+@import "./care/premium-healthtech.css";
+@import "./care/premium-workspaces.css";
+@import "./care/mobile-native-ui.css";
+@import "./care/workspace-home.css";
 
 :root {
   color-scheme: light;

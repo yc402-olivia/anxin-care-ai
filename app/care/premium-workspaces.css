@@ -1,0 +1,266 @@
+/* Inner pages use the same semantic palette, touch targets and surface hierarchy
+   as the overview. No state or permission is inferred from styling. */
+.anx-app .care-page-heading {
+  border:0; padding-bottom:0; margin:0 0 22px; align-items:flex-end;
+}
+.anx-app .care-page-heading .anx-kicker { display:none; }
+.anx-app .care-page-heading h1 { font-size:clamp(1.65rem,2.6vw,2.125rem); letter-spacing:-.045em; }
+.anx-app .anx-section-label,.anx-app .anx-measure-history > h2 { font-size:1.125rem; letter-spacing:-.02em; margin:20px 0 12px; }
+.anx-app .anx-source,.anx-app .anx-health-badge { border-radius:999px; padding:5px 10px; }
+.anx-app .care-content:not([data-view="home"]) :is(.anx-panel,.care-card) { min-width:0; }
+.anx-app .care-content > .anx-legacy-details { margin:0 0 16px; }
+.anx-app .care-field select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2352636d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:16px 16px; background-repeat:no-repeat; background-position:right 10px center;
+}
+:root[data-theme="dark"] .anx-app .care-field select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23bbccd0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:16px 16px; background-repeat:no-repeat; background-position:right 10px center;
+}
+.anx-app :is(.anx-legacy-details,.anx-health-references,.anx-all-schedule-rules,.anx-schedule-records,.care-archived) {
+  border-radius:16px; border:1px solid var(--line); background:var(--paper); padding-inline:16px; box-shadow:none;
+}
+.anx-app :is(.anx-legacy-details,.anx-health-references,.anx-all-schedule-rules,.anx-schedule-records) > summary {
+  min-height:48px; padding:12px 4px; border-radius:12px; color:var(--green);
+}
+.anx-app .anx-empty-copy:not(.anx-overview *) {
+  display:block; color:var(--muted); background:var(--paper); border:1px dashed var(--control-line);
+  padding:clamp(18px,3vw,28px); border-radius:19px; margin-block:12px; line-height:1.65;
+}
+.anx-app .anx-workspaces-grid { gap:18px; }
+.anx-app .anx-workspace-card { min-height:190px; }
+.anx-app .anx-workspace-card-copy .anx-role-administrator { background:var(--mint-surface); color:var(--mint-text); border:0; }
+.anx-app .anx-workspace-card-copy .anx-role-caregiver { background:var(--blue-surface); color:var(--blue-text); border:0; }
+.anx-app .anx-workspaces-empty { padding:24px; border-radius:22px; }
+
+/* Planner and medication: date/action bar, noninteractive totals, independent
+   occurrence cards. The report and rule-edit buttons remain separate actions. */
+.anx-care-schedule { container-type:inline-size; }
+.anx-app .anx-schedule-tools { padding:14px 16px; margin:0 0 16px; border:1px solid var(--line); background:var(--paper); border-radius:20px; }
+.anx-app .anx-schedule-tools .care-arrangements-toolbar { display:flex; flex:1; justify-content:space-between; gap:12px; }
+.anx-app .anx-schedule-tools .care-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.anx-day-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+.anx-day-summary > div {
+  --summary-bg:var(--blue-surface); --summary-fg:var(--blue-text);
+  min-width:0; display:grid; gap:12px; padding:16px; background:var(--summary-bg);
+  color:var(--summary-fg); border:1px solid transparent; border-radius:19px;
+}
+.anx-day-summary > [data-tone="peach"] { --summary-bg:var(--peach-surface); --summary-fg:var(--peach-text); }
+.anx-day-summary > [data-tone="mint"] { --summary-bg:var(--mint-surface); --summary-fg:var(--mint-text); }
+.anx-day-summary dt { display:flex; align-items:center; gap:6px; font-size:.875rem; font-weight:650; line-height:1.35; }
+.anx-day-summary dt svg { width:17px; height:17px; flex:none; }
+.anx-day-summary dd { font-variant-numeric:tabular-nums; font-size:clamp(1.65rem,4vw,2.25rem); font-weight:730; letter-spacing:-.05em; line-height:1.1; margin:0; }
+.anx-day-summary dd small { font-size:.8rem; font-weight:570; letter-spacing:0; }
+.anx-app .anx-schedule-results-heading { margin:18px 0 12px; align-items:center; }
+.anx-app .anx-schedule-results-heading h2 { line-height:1.4; font-size:1.15rem; letter-spacing:-.025em; }
+.anx-app .anx-record-list:not(:empty) { display:grid; gap:12px; border:0; background:transparent; box-shadow:none; }
+.anx-app .anx-record-list > .anx-panel {
+  padding:18px; background:var(--paper); border:1px solid var(--line); border-radius:20px; box-shadow:var(--panel-shadow); min-width:0;
+}
+.anx-app .anx-record-list > .anx-panel:hover:not(:has(.anx-entry-link)) { border-color:var(--line); }
+.anx-app .anx-record-list > .anx-schedule-entry { grid-template-columns:72px minmax(0,1fr); gap:14px; align-items:start; }
+.anx-schedule-entry .anx-schedule-entry-time {
+  align-self:start; min-height:72px; padding:10px 6px; align-items:center; justify-content:center; text-align:center;
+  border:0; border-radius:15px; background:var(--surface-subtle);
+}
+.anx-schedule-entry-time strong { font-size:1.1rem; letter-spacing:-.02em; }
+.anx-schedule-entry:has(.anx-schedule-state[data-status="completed"]) .anx-schedule-entry-time { background:var(--mint-surface); color:var(--mint-text); }
+.anx-schedule-entry:has(.anx-schedule-state:is([data-status="awaiting"],[data-status="pending_later"])) .anx-schedule-entry-time { background:var(--peach-surface); color:var(--peach-text); }
+.anx-schedule-entry:has(.anx-schedule-state[data-status="not_done"]) .anx-schedule-entry-time { background:var(--rose-surface); color:var(--rose-text); }
+.anx-schedule-entry-time span { color:inherit; font-size:.75rem; }
+.anx-app .anx-schedule-entry h3 { font-size:1.08rem; line-height:1.45; overflow-wrap:anywhere; }
+.anx-schedule-entry-main { min-width:0; }
+.anx-schedule-entry-main > p { line-height:1.5; overflow-wrap:anywhere; }
+.anx-app .anx-schedule-state { padding:4px 10px; margin-block:7px; border-radius:999px; }
+.anx-app .anx-schedule-state[data-status="completed"] { background:var(--mint-surface); color:var(--mint-text); }
+.anx-app .anx-schedule-state:is([data-status="awaiting"],[data-status="pending_later"]) { background:var(--peach-surface); color:var(--peach-text); }
+.anx-app .anx-schedule-state[data-status="not_done"] { background:var(--rose-surface); color:var(--rose-text); }
+.anx-app .anx-report-times { border:0; border-radius:14px; padding:12px; background:var(--surface-subtle); }
+.anx-app .anx-record-actions { margin-top:10px; gap:6px 8px; }
+.anx-app .anx-record-actions .care-text-button { min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; }
+.anx-app .anx-schedule-entry:has(.anx-schedule-state:is([data-status="awaiting"],[data-status="pending_later"])) .anx-record-actions .anx-report-action { background:var(--action-fill); color:var(--action-text); border-color:transparent; }
+.anx-app .anx-schedule-entry:has(.anx-schedule-state:is([data-status="awaiting"],[data-status="pending_later"])) .anx-record-actions .anx-report-action:hover { background:var(--action-hover); }
+.anx-app .anx-all-schedule-rules .anx-record-list { margin-top:4px; }
+
+/* Calendar remains the same schedule projection, with a readable date matrix
+   and independent agenda. */
+.anx-app .anx-calendar-split { gap:16px; }
+.anx-app .anx-schedule-calendar { padding:16px; }
+.anx-app .anx-calendar-toolbar { padding:12px 0; gap:4px; }
+.anx-app .anx-calendar-toolbar h2 { flex:1; text-align:center; font-size:1.05rem; }
+.anx-app .anx-calendar-week { border:0; background:transparent; }
+.anx-app .anx-calendar-days button { min-height:68px; }
+.anx-app .anx-calendar-days button[aria-pressed="true"] { background:var(--mint-surface); color:var(--mint-text); }
+.anx-app .anx-calendar-days button[aria-pressed="true"] small { color:var(--mint-text); }
+@container (min-width:850px) {
+  .anx-app .anx-calendar-split { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  .anx-app .anx-calendar-split .anx-schedule-results-heading { margin-top:0; }
+}
+@container (max-width:849px) { .anx-app .anx-calendar-split { grid-template-columns:minmax(0,1fr); } }
+
+/* Care journal: real destinations are tiles, not large fake buttons. */
+.anx-records-page { container-type:inline-size; }
+.anx-app .anx-date-picker { max-width:none; min-height:56px; padding:5px 8px; background:var(--paper); border-color:var(--line); border-radius:18px; }
+.anx-app .anx-date-picker label { font-size:1.05rem; }
+.anx-app .anx-date-picker .anx-icon-button { background:var(--surface-subtle); }
+.anx-app .anx-category-list { gap:14px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.anx-app .anx-category-list .anx-row-card {
+  --category-bg:var(--mint-icon); --category-fg:var(--mint-text);
+  min-height:130px; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr;
+  align-items:start; align-content:space-between; padding:16px; background:var(--paper); border:1px solid var(--line);
+  border-radius:22px; box-shadow:var(--panel-shadow); gap:14px 8px;
+}
+.anx-app .anx-category-list [data-category="food"] { --category-bg:var(--peach-icon); --category-fg:var(--peach-text); }
+.anx-app .anx-category-list [data-category="medication"] { --category-bg:var(--violet-icon); --category-fg:var(--violet-text); }
+.anx-app .anx-category-list [data-category="activity"] { --category-bg:var(--blue-icon); --category-fg:var(--blue-text); }
+.anx-app .anx-category-list [data-category="body"] { --category-bg:var(--rose-surface); --category-fg:var(--rose-text); }
+.anx-app .anx-category-list [data-category="emotion"] { --category-bg:var(--peach-surface); --category-fg:var(--peach-text); }
+.anx-app .anx-category-list .anx-row-card:hover { border-color:var(--category-fg); background:var(--paper); }
+.anx-category-symbol { width:46px; height:46px; display:grid; place-items:center; border-radius:15px; background:var(--category-bg); color:var(--category-fg); }
+.anx-app .anx-category-symbol .anx-icon:first-child { width:24px; height:24px; color:var(--category-fg); margin:0; }
+.anx-app .anx-category-list .anx-row-card strong { grid-column:1/-1; align-self:end; font-size:1.02rem; }
+.anx-app .anx-category-list .anx-row-card > .anx-icon:last-child { grid-column:2; grid-row:1; align-self:center; width:20px; height:20px; }
+.anx-app .anx-voice-cta { min-height:48px; border-radius:16px; }
+.anx-app .anx-records-voice { display:flex; width:100%; justify-content:flex-start; padding:16px 20px; min-height:70px; gap:12px; background:var(--priority-surface); color:var(--priority-text); border:1px solid var(--priority-line); }
+.anx-app .anx-records-voice > svg:first-child { color:var(--priority-accent); width:26px; height:26px; }
+.anx-app .anx-records-voice > svg:last-child { margin-inline-start:auto; }
+.anx-app .anx-records-voice:hover:not(:disabled) { background:var(--priority-inset); }
+.anx-app .anx-list-heading { justify-content:flex-start; gap:14px; }
+.anx-app .anx-list-heading .care-text-button { background:var(--surface-subtle); min-height:44px; padding:8px 12px; border-radius:12px; }
+@container (min-width:660px) { .anx-app .anx-category-list { grid-template-columns:repeat(3,minmax(0,1fr)); } .anx-app .anx-category-list .anx-row-card { min-height:154px; padding:20px; } }
+
+/* Health: metric-specific pastel highlight and distinct history cards.
+   Chart and measure labels still report actual units, timestamps and quality. */
+.anx-health-page { container-type:inline-size; --metric-bg:var(--blue-surface); --metric-fg:var(--blue-text); }
+.anx-health-page[data-metric="oxygen_saturation"] { --metric-bg:var(--peach-surface); --metric-fg:var(--peach-text); }
+.anx-health-page[data-metric="pulse"] { --metric-bg:var(--mint-surface); --metric-fg:var(--mint-text); }
+.anx-health-page[data-metric="weight"] { --metric-bg:var(--violet-surface); --metric-fg:var(--violet-text); }
+.anx-health-page[data-metric="blood_glucose"] { --metric-bg:var(--rose-surface); --metric-fg:var(--rose-text); }
+.anx-health-page[data-metric="temperature"] { --metric-bg:var(--violet-surface); --metric-fg:var(--violet-text); }
+.anx-health-page[data-metric="respiratory_rate"] { --metric-bg:var(--mint-surface); --metric-fg:var(--mint-text); }
+.anx-app .anx-health-page .anx-metric-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 16px; background:var(--paper); gap:6px; }
+.anx-app .anx-health-page .anx-metric-tabs button { display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:50px; }
+.anx-app .anx-health-page .anx-metric-tabs button[aria-pressed="true"] { background:var(--metric-bg); color:var(--metric-fg); box-shadow:none; }
+.anx-app .anx-health-page .anx-metric-tabs svg { width:17px; height:17px; flex:none; }
+.anx-app .anx-health-layout { grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+.anx-health-reading-column { min-width:0; display:grid; align-content:start; gap:12px; }
+.anx-health-reading-column .anx-health-references { margin:0; }
+.anx-app .anx-measure-add { margin-top:20px; }
+.anx-app .anx-latest-measure { background:var(--metric-bg); border:1px solid transparent; color:var(--ink); }
+.anx-measure-heading { display:flex; align-items:center; gap:10px; }
+.anx-measure-symbol { width:44px; height:44px; flex:none; display:grid; place-items:center; background:var(--paper); color:var(--metric-fg); border-radius:15px; }
+.anx-app .anx-latest-measure .anx-panel-heading { flex-direction:column; align-items:flex-start; gap:14px; }
+.anx-app .anx-latest-measure .anx-measure-value { font-size:clamp(2.35rem,4.2vw,3.4rem); color:var(--metric-fg); margin-block:18px 8px; }
+.anx-app .anx-latest-measure .anx-measure-value span { color:var(--metric-fg); }
+.anx-app .anx-latest-measure .anx-measure-meta { color:var(--ink); }
+.anx-app .anx-latest-measure .anx-health-badge[data-status="neutral"] { background:var(--paper); color:var(--muted); }
+.anx-app .anx-chart-card > header { border:0; padding-bottom:6px; }
+.anx-app .anx-chart-card .anx-health-chart { margin:14px auto 0; max-height:300px; max-width:620px; }
+.anx-app .anx-chart-card .anx-chart-legend { justify-content:center; }
+.anx-app .anx-measure-history .anx-record-list { grid-template-columns:minmax(0,1fr); }
+.anx-app .anx-measure-history .anx-measure-value { font-size:1.65rem; margin-block:0 8px; }
+@container (min-width:700px) {
+  .anx-app .anx-health-page .anx-metric-tabs { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .anx-app .anx-health-layout { grid-template-columns:minmax(235px,.75fr) minmax(0,1.3fr); }
+  .anx-app .anx-measure-history .anx-record-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (min-width:1040px) { .anx-app .anx-measure-history .anx-record-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* Voice workflow, account and people settings. No real-AI or live-status
+   claims are added; existing demo prompts and permissions stay visible. */
+.anx-app .anx-voice-page { max-width:none; gap:16px; margin-bottom:16px; }
+.anx-app .anx-voice-console { color:var(--priority-text); background:var(--priority-surface); border-color:var(--priority-line); min-height:230px; }
+.anx-app .anx-voice-console > header { gap:14px; }
+.anx-app .anx-voice-console .anx-voice-symbol { width:58px; height:58px; border-radius:19px; background:var(--priority-inset); color:var(--priority-accent); border:1px solid var(--priority-line); }
+.anx-app .anx-voice-symbol svg { width:29px; height:29px; }
+.anx-app .anx-voice-console h2 { color:var(--priority-text); font-size:1.5rem; }
+.anx-app .anx-voice-console :is(.anx-kicker,.anx-demo-label,.anx-demo-recording),.anx-app .anx-voice-console > p { color:var(--priority-muted); }
+.anx-app .anx-voice-console .anx-demo-label span { background:var(--priority-inset); border-color:var(--priority-line); color:var(--priority-text); }
+.anx-app .anx-voice-console .anx-voice-cta { background:var(--priority-accent); color:var(--nav-active-text); border:0; min-height:52px; padding-inline:20px; }
+.anx-app .anx-voice-console .anx-voice-cta:disabled { opacity:.7; }
+.anx-app .anx-voice-console .anx-voice-cta:hover:not(:disabled) { background:var(--priority-text); }
+.anx-app .anx-voice-draft { border-radius:16px; padding:16px; background:var(--surface-subtle); }
+.anx-app .anx-member-page { margin-top:16px; container-type:inline-size; }
+.anx-app .anx-member-page > .anx-form-help { max-width:76ch; }
+.anx-app .anx-member-page .anx-record-list > .anx-panel { display:grid; gap:8px; align-content:start; }
+.anx-app .anx-member-page .anx-record-list h3 { font-size:1.15rem; }
+.anx-app .anx-member-page .anx-role[data-role="admin"] { background:var(--mint-surface); color:var(--mint-text); border-color:transparent; }
+.anx-app .anx-member-page .anx-role[data-role="caregiver"] { background:var(--blue-surface); color:var(--blue-text); border-color:transparent; }
+.anx-app .anx-member-page .anx-record-list .care-field { max-width:none; }
+.anx-app .anx-member-page .anx-record-list > .anx-panel > .care-text-button:last-child { color:var(--rose-text); justify-self:start; }
+.anx-app .anx-member-page .anx-record-list .anx-member-id { line-height:1.4; }
+@container (min-width:680px) { .anx-app .anx-member-page .anx-record-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.anx-app .anx-settings-person { background:var(--mint-surface); border:0; padding:22px; }
+.anx-app .anx-settings-person h2 { font-size:1.55rem; }
+.anx-app .anx-settings-menu,.anx-app .anx-more-links { background:transparent; border:0; box-shadow:none; overflow:visible; gap:10px; }
+.anx-app .anx-settings-menu .anx-row-card,.anx-app .anx-more-links > button { border:1px solid var(--line); border-radius:18px; background:var(--paper); min-height:64px; padding:14px 16px; }
+.anx-app .anx-settings-menu .anx-row-card:hover,.anx-app .anx-more-links > button:hover { background:var(--mint-surface); border-color:var(--brand-primary); }
+.anx-app .anx-appearance { padding:22px; align-items:start; gap:18px; }
+.anx-app .anx-appearance-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.anx-app .anx-appearance-options button { min-height:60px; justify-content:center; padding:12px 16px; border-radius:15px; }
+.anx-app .anx-appearance-options button[aria-pressed="true"] { background:var(--mint-surface); color:var(--mint-text); border-color:var(--brand-primary); }
+.anx-app .care-settings-grid { gap:16px; margin-bottom:16px; }
+.anx-app :is(.care-profile-card,.care-profile-section,.care-instructions-card,.care-profile-spotlight) { border-radius:20px; }
+.anx-app .care-card { padding:20px; }
+.anx-app .care-settings-controls { gap:12px; }
+.anx-app .care-dialog > header { min-height:68px; padding-inline:20px; }
+.anx-app .care-dialog-body { padding:20px; }
+.anx-app .care-dialog-body .care-button-secondary { border-radius:var(--radius-control); }
+.anx-app .care-dialog-body [role="alert"],.anx-app .care-notice-error { background:var(--rose-surface); color:var(--rose-text); border-left-color:var(--rose-text); }
+.anx-app .care-dialog .care-field { gap:7px; }
+.anx-app .care-dialog fieldset { min-width:0; }
+.anx-app .care-dialog .anx-schedule-type-picker { gap:10px; }
+.anx-app .care-dialog :is(.care-wizard-option,.care-weekday-picker label,.anx-schedule-assignees) { border-radius:13px; }
+.anx-app .care-dialog .care-wizard-actions { bottom:-20px; margin-inline:-20px; padding-inline:20px; }
+
+/* Existing appointment assistant uses the same surfaces and status palette. */
+.anx-app .care-assistant :is(.workflow-section,.result-section,.summary-card) { border-radius:22px; padding:clamp(16px,2vw,24px); box-shadow:var(--panel-shadow); }
+.anx-app .care-assistant :is(.question-entry,.question-list,.document-card,.recording-card,.visit-summary,.task-card,.task-empty,.family-card) { border-radius:17px; padding:15px; }
+.anx-app .care-assistant :is(.primary-button,.recording-button,.analyze-button,.calendar-one,.voice-button,.listen-button,.add-button) { border-radius:14px; }
+.anx-app .care-assistant :is(.primary-button,.recording-button,.analyze-button) { background:var(--action-fill); color:var(--action-text); }
+.anx-app .care-assistant .recording-card.is-recording { background:var(--rose-surface); border-color:var(--rose-text); }
+.anx-app .care-assistant .task-card.is-done { background:var(--mint-surface); }
+.anx-app .care-assistant .step-ribbon > div { border-radius:12px; }
+
+@media (min-width:1024px) {
+  .anx-app .care-content:not([data-view="home"]):not([data-view="spaces"]) { max-width:1580px; padding:10px clamp(24px,2.6vw,44px) 28px; }
+}
+@media (max-width:559px) {
+  .anx-app .care-page-heading { margin-bottom:16px; align-items:start; }
+  .anx-app .care-page-heading .anx-kicker { display:none; }
+  .anx-app .care-content:not([data-view="profile"]):not([data-view="profiles"]) > .care-page-heading {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0; margin:0; border:0;
+  }
+  .anx-app .anx-workspace-card { min-height:145px; }
+  .anx-app .anx-schedule-tools { padding:12px; }
+  .anx-app .anx-schedule-tools .care-arrangements-toolbar { flex-wrap:wrap; align-items:end; gap:10px; }
+  .anx-app .anx-schedule-tools .care-field { flex:1; min-width:min(100%,145px); }
+  .anx-app .anx-schedule-tools .care-button { flex:1; white-space:normal; }
+  .anx-day-summary { gap:7px; }
+  .anx-day-summary > div { padding:10px; gap:8px; border-radius:15px; }
+  .anx-day-summary dt { flex-wrap:wrap; font-size:.76rem; gap:4px; }
+  .anx-day-summary dd { font-size:1.6rem; }
+  .anx-app .anx-record-list > .anx-panel { padding:14px; border-radius:18px; }
+  .anx-app .anx-record-list > .anx-schedule-entry { grid-template-columns:52px minmax(0,1fr); gap:10px; }
+  .anx-schedule-entry .anx-schedule-entry-time { min-height:60px; padding:8px 3px; border-radius:12px; }
+  .anx-schedule-entry-time strong { font-size:.875rem; }
+  .anx-app .anx-schedule-entry .anx-panel-heading { align-items:flex-start; flex-wrap:wrap; gap:5px; }
+  .anx-app .anx-schedule-calendar { padding:12px; }
+  .anx-app .anx-calendar-days button { min-height:48px; }
+  .anx-app .anx-category-list { gap:10px; }
+  .anx-app .anx-category-list .anx-row-card { min-height:116px; padding:14px; }
+  .anx-app .anx-health-page .anx-metric-tabs { gap:3px; }
+  .anx-app .anx-health-page .anx-metric-tabs button { flex-direction:column; gap:4px; font-size:.85rem; }
+  .anx-app .anx-appearance-options { width:100%; }
+  .anx-app .care-dialog > header,.anx-app .care-dialog-body { padding-inline:16px; }
+  .anx-app .care-dialog .care-wizard-actions { bottom:-20px; margin-inline:-16px; padding-inline:16px; }
+}
+@media (max-width:360px) {
+  .anx-day-summary dt { font-size:.72rem; }
+  .anx-app .anx-record-list > .anx-schedule-entry { grid-template-columns:1fr; }
+  .anx-schedule-entry .anx-schedule-entry-time { flex-direction:row; justify-content:flex-start; gap:8px; min-height:36px; padding-inline:10px; }
+  .anx-app .anx-category-list .anx-row-card { min-height:105px; padding:11px; gap:10px 4px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .anx-app :is(.anx-category-list .anx-row-card,.anx-record-list > .anx-panel,.anx-workspace-card) { transition:none; }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { keyboardOccludesViewport } from "./keyboardViewport";
 
 /** Transport/install support only. Never reads or stores care data or auth tokens. */
 export function PwaSupport({nativePreview=false}:{nativePreview?:boolean}={}) {
@@ -53,12 +54,21 @@ export function PwaSupport({nativePreview=false}:{nativePreview?:boolean}={}) {
     if (!viewport) return;
     const root = document.documentElement;
     let frame = 0;
+    let restingHeight = window.innerHeight;
+    let restingWidth = window.innerWidth;
     const measure = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const focused = document.activeElement;
         const editing = focused instanceof HTMLElement && focused.matches("input, textarea, select, [contenteditable=true]");
-        const keyboard = Boolean(editing && window.innerHeight - viewport.height > 150);
+        // Android may resize both the layout and visual viewport; compare
+        // with the last unoccluded height as well as the iOS viewport delta.
+        if (Math.abs(window.innerWidth - restingWidth) > 40) {
+          restingWidth = window.innerWidth;
+          restingHeight = window.innerHeight;
+        }
+        if (!editing || window.innerHeight > restingHeight) restingHeight = window.innerHeight;
+        const keyboard = keyboardOccludesViewport(editing,viewport.scale,window.innerHeight,viewport.height,restingHeight);
         root.dataset.appKeyboard = keyboard ? "open" : "closed";
         root.style.setProperty("--app-visible-height", `${viewport.height}px`);
         root.style.setProperty("--app-visible-top", `${viewport.offsetTop}px`);

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DashboardAppointment, DashboardStat } from "./DashboardPanels";
+import { DashboardAppointment, DashboardPriority, DashboardStat } from "./DashboardPanels";
 import { mayManageSchedule, newScheduleLabels, ownerLabels, scheduleOwner, type ScheduleOwner } from "./careOwnership";
 import { careHref, writeCareRoute, type CalendarRange } from "./careRoute";
 import { AppIcon, DemoLabel } from "./AppDesign";
@@ -111,7 +111,7 @@ export function CareSchedulePage({mode,service,profile,context,initialDay,initia
   }catch(err){setFormError(err instanceof Error?err.message:"回報未儲存，請重試。");}finally{lock.current=false;setSaving(false);}
  }
  function occurrenceCard(item:ScheduleOccurrence){const prior=previousReport(item),source=rows.find(r=>r.id===item.schedule_id)!,owner=scheduleOwner(item.rule.schedule_type);
-  return <li className="anx-panel anx-schedule-entry" key={item.key} data-schedule-target={target===item.key?true:undefined} ref={target===item.key?targetCard:undefined} tabIndex={target===item.key?-1:undefined}>{owner!==mode&&<a className="anx-entry-link" href={careHref({view:owner,space:profile,date:item.day,item:item.schedule_id,range:mode==="calendar"?range:undefined})} aria-label={`查看${ownerLabels[owner]}：${item.rule.title}`} />}<div className="anx-schedule-entry-time"><span>排定</span><strong>{(prior?.arrangement_snapshot.scheduled_time??item.rule.scheduled_time)?.slice(0,5)||"未指定"}</strong></div><div className="anx-schedule-entry-main"><div className="anx-panel-heading"><h3>{prior?.arrangement_snapshot.title||item.rule.title}</h3><span className="anx-source">{mode==="calendar"&&owner!=="calendar"?`同步 · ${ownerLabels[owner]}`:scheduleTypes[item.rule.schedule_type]}</span></div>{!prior&&<p>排定時間：{item.rule.scheduled_time||"未指定時間"}{item.rule.end_time?` – ${item.rule.details.end_next_day==="true"?"隔天 ":""}${item.rule.end_time}`:""} · 台灣時間</p>}{item.rule.description&&<p className="care-note-text">{item.rule.description}</p>}{Object.entries(item.rule.details).filter(([k,v])=>v&&k!=="end_next_day").map(([k,v])=><p className="care-note-text anx-schedule-detail" key={k}>{detailFields[item.rule.schedule_type].find(field=>field.key===k)?.label||"資訊"}：{v}</p>)}<p className="anx-form-help">{item.rule.assigned_members.length?`負責人：${item.rule.assigned_members.map(id=>id===context?.user_id?"我":memberNames[id]||"已授權成員").join("、")}`:"未指定負責人"}</p>{reminderDue(item,now)&&<p className="care-notice" role="status">App 內提醒：安排時間即將到或已到。</p>}<p className="anx-schedule-state" data-status={item.rule.requires_confirmation?prior?.status||"awaiting":"info"}>{arrangementStatus({...source,...item.rule},prior)}</p>{prior&&<ScheduleReportTimes report={prior} reporter={prior.reported_by===context?.user_id?"我":memberNames[prior.reported_by]} />}<div className="anx-record-actions">{canReport(item)&&<button type="button" className="care-text-button" onClick={()=>openReport(item)}>{prior?"更正回報":"回報執行情況"}</button>}{canEdit(source)&&<button type="button" className="care-text-button" onClick={()=>{setFormError("");setEditor(source);}}>編輯明日起的規則</button>}</div></div></li>;
+  return <li className="anx-panel anx-schedule-entry" key={item.key} data-schedule-target={target===item.key?true:undefined} ref={target===item.key?targetCard:undefined} tabIndex={target===item.key?-1:undefined}>{owner!==mode&&<a className="anx-entry-link" href={careHref({view:owner,space:profile,date:item.day,item:item.schedule_id,range:mode==="calendar"?range:undefined})} aria-label={`查看${ownerLabels[owner]}：${item.rule.title}`} />}<div className="anx-schedule-entry-time"><span>排定</span><strong>{(prior?.arrangement_snapshot.scheduled_time??item.rule.scheduled_time)?.slice(0,5)||"未指定"}</strong></div><div className="anx-schedule-entry-main"><div className="anx-panel-heading"><h3>{prior?.arrangement_snapshot.title||item.rule.title}</h3><span className="anx-source">{mode==="calendar"&&owner!=="calendar"?`同步 · ${ownerLabels[owner]}`:scheduleTypes[item.rule.schedule_type]}</span></div>{!prior&&<p>排定時間：{item.rule.scheduled_time||"未指定時間"}{item.rule.end_time?` – ${item.rule.details.end_next_day==="true"?"隔天 ":""}${item.rule.end_time}`:""} · 台灣時間</p>}{item.rule.description&&<p className="care-note-text">{item.rule.description}</p>}{Object.entries(item.rule.details).filter(([k,v])=>v&&k!=="end_next_day").map(([k,v])=><p className="care-note-text anx-schedule-detail" key={k}>{detailFields[item.rule.schedule_type].find(field=>field.key===k)?.label||"資訊"}：{v}</p>)}<p className="anx-form-help">{item.rule.assigned_members.length?`負責人：${item.rule.assigned_members.map(id=>id===context?.user_id?"我":memberNames[id]||"已授權成員").join("、")}`:"未指定負責人"}</p>{reminderDue(item,now)&&<p className="care-notice" role="status">App 內提醒：安排時間即將到或已到。</p>}<p className="anx-schedule-state" data-status={item.rule.requires_confirmation?prior?.status||"awaiting":"info"}>{arrangementStatus({...source,...item.rule},prior)}</p>{prior&&<ScheduleReportTimes report={prior} reporter={prior.reported_by===context?.user_id?"我":memberNames[prior.reported_by]} />}<div className="anx-record-actions">{canReport(item)&&<button type="button" className="care-text-button anx-report-action" onClick={()=>openReport(item)}>{prior?"更正回報":"回報執行情況"}</button>}{canEdit(source)&&<button type="button" className="care-text-button" onClick={()=>{setFormError("");setEditor(source);}}>編輯明日起的規則</button>}</div></div></li>;
  }
  const prior=report?previousReport(report):undefined;
  const reportDialog=report&&report.day===day&&<CareDialog title="回報實際執行情況" closeLabel="關閉回報" busy={saving} onClose={()=>setReport(null)}>
@@ -156,16 +156,17 @@ export function CareSchedulePage({mode,service,profile,context,initialDay,initia
   const medication=occurrences.filter(item=>item.rule.schedule_type==="medication");
   const planned=medication.filter(item=>item.rule.requires_confirmation);
   const taken=planned.filter(item=>previousReport(item)?.status==="completed").length;
+  const next=ready?pending[0]:undefined;
   return <>
    <div className="anx-dashboard-stats">
-    {homePanels?.healthStat}
+    <DashboardPriority readable={ready} loading={state==="loading"||day!==today} pending={pending.length} completed={completed} notDone={notDone} nowTime={taipeiTime}
+      next={next} nextHref={next?careHref({view:scheduleOwner(next.rule.schedule_type),space:profile,date:next.day,item:next.schedule_id}):undefined}
+      pendingHref={ready?careHref({view:"reminders",space:profile,date:day,filter:"pending"}):undefined}/>
     <DashboardStat tone="violet" label="今日用藥" value={!ready?"—":planned.length?`${taken} / ${planned.length}`:"—"} suffix={ready&&planned.length?"次":undefined}
       progress={ready?{value:taken,total:planned.length}:undefined}
       note={ready?(planned.length?"已回報服用":medication.length?"今日用藥僅需提醒":"今日沒有排定用藥"):"尚無可顯示資料"} href={ready&&medication.length?careHref({view:"medication",space:profile,date:day}):undefined}/>
-    <DashboardStat tone="mint" label="照護任務" value={ready?pending.length:"—"} suffix={ready?"項待回報":undefined}
-      progress={ready?{value:completed,total:pending.length+completed+notDone}:undefined}
-      note={ready?`已回報完成 ${completed} · 未執行 ${notDone}`:"尚無可顯示資料"} href={ready?careHref({view:"reminders",space:profile,date:day,filter:"pending"}):undefined}/>
     <DashboardAppointment appointment={appointment} readable={ready} href={appointment?careHref({view:"calendar",space:profile,date:appointment.day,item:appointment.schedule_id}):undefined}/>
+    {homePanels?.healthStat}
    </div>
    <div className="anx-dashboard-grid">
     <section className="anx-panel anx-home-schedule" aria-labelledby="anx-home-schedule-title">
@@ -189,9 +190,15 @@ export function CareSchedulePage({mode,service,profile,context,initialDay,initia
    </div>
   </>;
  }
- return <section className="anx-care-schedule" aria-label="照護安排內容">
+ const daySummary=summarizeCareDay(allowed,reports,day);
+ return <section className="anx-care-schedule" data-owner={mode} aria-label="照護安排內容">
  {service.mode==="demo"&&<DemoLabel/>}
- <div className="anx-schedule-tools"> <div className="care-arrangements-toolbar"><label className="care-field"><span>查看日期</span><input type="date" value={day} min="1800-02-01" max="9998-11-30" onChange={event=>{if(event.target.value&&event.target.validity.valid)changeDay(event.target.value);}}/></label><button type="button" className="care-button" disabled={!canWrite||state!=="ready"} onClick={()=>{setFormError("");setEditor("new");}}><AppIcon name="plus"/>{newScheduleLabels[mode]}</button></div></div>
+ <div className="anx-schedule-tools"><div className="care-arrangements-toolbar"><label className="care-field"><span>查看日期</span><input type="date" value={day} min="1800-02-01" max="9998-11-30" onChange={event=>{if(event.target.value&&event.target.validity.valid)changeDay(event.target.value);}}/></label><button type="button" className="care-button" disabled={!canWrite||state!=="ready"} onClick={()=>{setFormError("");setEditor("new");}}><AppIcon name="plus"/>{newScheduleLabels[mode]}</button></div></div>
+ {state==="ready"&&mode!=="calendar"&&<dl className="anx-day-summary" aria-label="所選日期的安排統計">
+  <div data-tone="blue"><dt><AppIcon name={mode==="medication"?"pill":"calendar"}/>當日安排</dt><dd>{allowed.length}<small> 項</small></dd></div>
+  <div data-tone="peach"><dt><AppIcon name="bell"/>待回報</dt><dd>{daySummary.pending.length}<small> 項</small></dd></div>
+  <div data-tone="mint"><dt><AppIcon name="check"/>已回報完成</dt><dd>{daySummary.completed}<small> 項</small></dd></div>
+ </dl>}
  <div className={mode==="calendar"&&rulesLoaded?"anx-calendar-split":undefined}>
  {mode==="calendar"&&rulesLoaded&&<CalendarPage day={day} rows={rows} onDay={changeDay} view={range} onRange={changeRange}/>}
  <div className="anx-agenda">

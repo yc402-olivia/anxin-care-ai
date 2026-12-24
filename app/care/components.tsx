@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Inbox, X } from "lucide-react";
 
 export function CareCard({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
@@ -16,6 +16,7 @@ export function CareDialog({ title, closeLabel, onClose, busy = false, children,
   title: string; closeLabel: string; onClose: () => void; busy?: boolean; children: ReactNode; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
@@ -23,10 +24,28 @@ export function CareDialog({ title, closeLabel, onClose, busy = false, children,
     if (!dialog) return;
     const opener = document.activeElement;
     dialog.showModal();
-    dialog.querySelector<HTMLElement>('input:not([type="checkbox"]), textarea, select')?.focus();
+    // On a phone, open the sheet without summoning the keyboard. The close
+    // button remains a valid focus target for keyboard and screen reader users.
+    const phone = window.matchMedia("(max-width: 700px)").matches;
+    if (phone) dialog.querySelector<HTMLElement>("header button")?.focus({preventScroll:true});
+    else dialog.querySelector<HTMLElement>('input:not([type="checkbox"]), textarea, select')?.focus();
+    // A sticky submit footer must not obscure newly inserted validation
+    // messages. Scroll only the dialog's visible alert, without changing focus.
+    let alertFrame = 0;
+    const observer = phone ? new MutationObserver(records => {
+      if (!records.some(record => record.type==="childList" && [...record.addedNodes].some(node => node instanceof Element && (node.matches('[role="alert"]') || node.querySelector('[role="alert"]'))))) return;
+      cancelAnimationFrame(alertFrame);
+      alertFrame = requestAnimationFrame(() => {
+        const alert = [...dialog.querySelectorAll<HTMLElement>('[role="alert"]')].find(node => node.getClientRects().length > 0);
+        alert?.scrollIntoView({block:"nearest",behavior:"auto"});
+      });
+    }) : null;
+    observer?.observe(dialog,{childList:true,subtree:true});
     const closed = () => close.current();
     dialog.addEventListener("close", closed);
     return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(alertFrame);
       dialog.removeEventListener("close", closed);
       dialog.close();
       // On unmount the browser may already have lost the modal’s native focus origin.
@@ -36,8 +55,8 @@ export function CareDialog({ title, closeLabel, onClose, busy = false, children,
     };
   }, []);
   return (
-    <dialog ref={ref} className={`care-dialog ${className}`} aria-labelledby="care-dialog-title" onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
-      <header><h2 id="care-dialog-title">{title}</h2><button type="button" className="care-icon-button" aria-label={closeLabel} onClick={onClose} disabled={busy}><X size={20} aria-hidden="true"/></button></header>
+    <dialog ref={ref} className={`care-dialog ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
+      <header><h2 id={titleId}>{title}</h2><button type="button" className="care-icon-button" aria-label={closeLabel} onClick={onClose} disabled={busy}><X size={20} aria-hidden="true"/></button></header>
       <div className="care-dialog-body">{children}</div>
     </dialog>
   );

@@ -26,8 +26,9 @@ export function ElderCreationWizard({ onSave, saving, error, account }: { onSave
   const onChange = (value: Partial<CreationDraft>) => setDraft(current => ({ ...current, ...value, ...(value.medication_allergies ? { medication_allergy_confirmed: false } : {}) }));
   useEffect(() => {
     form.current?.closest("dialog")?.scrollTo({ top: 0 });
-    if (step === 2) {
-      form.current?.querySelector<HTMLElement>('[data-step="2"]')?.focus({ preventScroll: true });
+    form.current?.closest(".care-dialog-body")?.scrollTo({ top: 0 });
+    if (step === 2 || window.matchMedia("(max-width: 700px)").matches) {
+      form.current?.querySelector<HTMLElement>(`[data-step="${step}"]`)?.focus({ preventScroll: true });
     } else form.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
   }, [step]);
   return <form ref={form} className="care-profile-form care-creation-wizard" noValidate onSubmit={e => {
@@ -44,7 +45,7 @@ export function ElderCreationWizard({ onSave, saving, error, account }: { onSave
     <div className="care-wizard-progress" role="status"><span>Step {step} of 2 — {step === 1 ? "基本資料" : "重要照護資訊"}</span><div aria-hidden="true"><i /><i className={step === 2 ? "is-active" : ""} /></div></div>
     <fieldset disabled={saving}>
       {/* Keep both steps mounted so custom-entry buffers and date values survive Back/Next. */}
-      <div hidden={step !== 1}><ElderBasicInfoStep draft={draft} onChange={onChange} error={validation} /></div>
+      <div data-step="1" tabIndex={-1} hidden={step !== 1}><ElderBasicInfoStep draft={draft} onChange={onChange} error={validation} /></div>
       <div data-step="2" tabIndex={-1} hidden={step !== 2}><ElderCareInfoStep draft={draft} onChange={onChange} account={account} onPending={(key, value) => setPending(current => ({ ...current, [key]: value }))} /></div>
     </fieldset>
     {(validation || (step === 2 && error)) && <p role="alert" className="care-notice care-notice-error">{validation || error}</p>}

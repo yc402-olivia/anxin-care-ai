@@ -11,8 +11,15 @@ export function ScheduleForm({service,profile,day,existing,saving,error,onSave,o
  const types=ownedScheduleTypes(owner);
  const [kind,setKind]=useState<ScheduleType|null>(initial?.schedule_type||(types.length===1?types[0]:null)),[recurrence,setRecurrence]=useState(initial?.recurrence_type||(owner==="medication"?"daily":"once")),[reminder,setReminder]=useState(initial?.reminder_settings.enabled||false),[validation,setValidation]=useState("");
  const [members,setMembers]=useState<ScheduleAssignee[]>([]),[memberStatus,setMemberStatus]=useState("loading"),[retry,setRetry]=useState(0);
+ const stepHeading=useRef<HTMLElement>(null),kindChanged=useRef(false);
+ useEffect(()=>{
+  if(!kindChanged.current)return;
+  kindChanged.current=false;
+  stepHeading.current?.closest(".care-dialog-body")?.scrollTo({top:0});
+  stepHeading.current?.focus({preventScroll:true});
+ },[kind]);
  useEffect(()=>{let active=true;setMemberStatus("loading");void service.scheduleAssignees(profile).then(rows=>{if(active){setMembers(rows);setMemberStatus("ready");}}).catch(()=>{if(active)setMemberStatus("error");});return()=>{active=false;};},[service,profile,retry]);
- if(!kind)return <div className="anx-schedule-type-picker">{types.map(type=><button type="button" className="anx-row-card" key={type} onClick={()=>{setKind(type);setRecurrence("once");}}><AppIcon name={type==="appointment"?"calendar":type==="measurement"?"heart":type==="rehabilitation"?"walk":"records"}/><strong>{scheduleTypes[type]}</strong><AppIcon name="arrow"/></button>)}</div>;
+ if(!kind)return <div className="anx-schedule-type-picker" ref={node=>{stepHeading.current=node;}} tabIndex={-1} aria-label="選擇照護安排類型">{types.map(type=><button type="button" className="anx-row-card" key={type} onClick={()=>{kindChanged.current=true;setKind(type);setRecurrence("once");}}><AppIcon name={type==="appointment"?"calendar":type==="measurement"?"heart":type==="rehabilitation"?"walk":"records"}/><strong>{scheduleTypes[type]}</strong><AppIcon name="arrow"/></button>)}</div>;
  if(!mayManageSchedule(owner,kind))return <p role="alert">請在此項目的所屬分類管理資料。</p>;
  return <form className="care-profile-form" noValidate onSubmit={e=>{
   e.preventDefault();if(saving)return;const fields=new FormData(e.currentTarget),date=String(fields.get("date")||""),details=Object.fromEntries(detailFields[kind].map(f=>[f.key,String(fields.get(f.key)||"").trim()]));
@@ -20,7 +27,7 @@ export function ScheduleForm({service,profile,day,existing,saving,error,onSave,o
   const input:ScheduleInput={title:kind==="medication"?`${details.medication_name}用藥安排`:kind==="appointment"?`${details.hospital} ${details.department}回診`:String(fields.get("title")||""),description:String(fields.get("description")||""),category:scheduleCategories[kind],scheduled_time:String(fields.get("time")||"")||null,end_time:String(fields.get("end")||"")||null,time_zone:"Asia/Taipei",recurrence_type:recurrence,recurrence_days:recurrence==="weekly"?fields.getAll("weekday").map(Number):[],scheduled_date:recurrence==="once"?date:null,effective_from:date,effective_until:recurrence==="once"?date:String(fields.get("until")||"")||null,requires_confirmation:fields.get("confirmation")==="on",schedule_type:kind,details,reminder_settings:{enabled:reminder,minutes_before:reminder?Number(fields.get("minutes")):0},assigned_members:fields.getAll("assignees").map(String)};
   const problem=validateSchedule(input)||(kind==="medication"&&fields.get("medical_ack")!=="on"?"請確認藥名、劑量與時間均依原醫囑填寫。":null);setValidation(problem||"");if(!problem)onSave(input,id.current,existing?.version||(existing?1:undefined),fields.get("active")!=="off");
  }}>
- <div className="anx-panel-heading"><h3>{scheduleTypes[kind]}</h3>{!existing&&types.length>1&&<button type="button" className="care-text-button" disabled={saving} onClick={()=>{setKind(null);setValidation("");}}>更換類型</button>}</div>
+ <div className="anx-panel-heading"><h3 tabIndex={-1} ref={node=>{stepHeading.current=node;}}>{scheduleTypes[kind]}</h3>{!existing&&types.length>1&&<button type="button" className="care-text-button" disabled={saving} onClick={()=>{kindChanged.current=true;setKind(null);setValidation("");}}>更換類型</button>}</div>
  {existing&&<p className="care-notice">修改或暫停從明日起生效，不改今天與過去的排程及回報。</p>}
  <fieldset disabled={saving}>
  {kind!=="medication"&&kind!=="appointment"&&<label className="care-field"><span>{kind==="family_activity"?"活動名稱":"安排名稱"} *</span><input name="title" required maxLength={120} defaultValue={initial?.title||""}/></label>}

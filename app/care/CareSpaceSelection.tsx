@@ -9,8 +9,8 @@ export function CareSpaceHeader({ count, headingRef, disabled, onCreate, onJoin 
   count?: number; headingRef: Ref<HTMLHeadingElement>; disabled: boolean; onCreate: () => void; onJoin: () => void;
 }) {
   return <header className="anx-workspaces-heading">
-    <div><h1 id="anx-spaces-title" tabIndex={-1} ref={headingRef}>我的照護空間</h1>
-      {count!==undefined&&<p>{count} 個照護空間</p>}
+    <div className="anx-workspaces-title"><h1 id="anx-spaces-title" tabIndex={-1} ref={headingRef}>我的照護空間</h1>
+      {count!==undefined&&<p className="anx-workspaces-count"><strong>{count}</strong> 個照護空間</p>}
     </div>
     <div className="anx-workspaces-actions">
       <button type="button" className="anx-soft-button" disabled={disabled} onClick={onJoin}><AppIcon name="join"/>加入空間</button>
@@ -36,8 +36,9 @@ export function CareSpaceSelection({ profiles, t, onEnter, userId, disabled, dem
       const roleId=`workspace-role-${profile.id}`;
       return <li key={profile.id}>
         <button type="button" className="anx-workspace-card" data-tone={workspaceTone(profile.id)} disabled={disabled} aria-label={`${t.enterSpace}：${profile.name}`} aria-describedby={roleId} onClick={()=>onEnter(profile)}>
-          <span className="anx-workspace-card-top"><span className="anx-workspace-symbol"><AppIcon name="workspace"/></span><AppIcon name="arrow" className="anx-workspace-arrow"/></span>
-          <span className="anx-workspace-card-copy"><strong>{profile.name}</strong><span id={roleId}>{role?<RoleBadge role={role}/>:<span className="anx-role">{grant?.role==="member"?"唯讀成員":"角色待確認"}</span>}</span></span>
+          <span className="anx-workspace-card-top"><span className="anx-workspace-symbol"><AppIcon name="workspace"/></span><span className="anx-workspace-role" id={roleId}>{role?<RoleBadge role={role}/>:<span className="anx-role">{grant?.role==="member"?"唯讀成員":"角色待確認"}</span>}</span></span>
+          <span className="anx-workspace-card-copy"><strong>{profile.name}</strong></span>
+          <span className="anx-workspace-card-enter" aria-hidden="true"><span>{t.enterSpace}</span><AppIcon name="arrow" className="anx-workspace-arrow"/></span>
         </button>
       </li>;
     })}

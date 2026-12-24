@@ -1,0 +1,241 @@
+/* Premium HealthTech — shared mobile and desktop presentation.
+   Medical status colors remain semantic; progress is reported task completion only. */
+:root:not([data-theme="dark"]) {
+  --app-background:#f1f5f6; --primary-surface:#ffffff; --surface-subtle:#eaf0f2;
+  --primary-text:#172c36; --secondary-text:#52636d; --muted-text:#596d77; --border:#dce6e9;
+  --brand-primary:#19685e; --technology-accent:#146ba7; --green-dark:#104c45; --green-soft:#def1e9;
+  --control-line:#8a9ca4; --workspace-wash:#f1f5f6; --sidebar-wash:#f9fbfc;
+  --active-wash:#e0f0eb; --action-fill:#19685e; --action-hover:#12574f; --action-text:#ffffff;
+  --radius-card:22px; --radius-control:13px; --panel-shadow:0 5px 18px rgb(24 60 68 / 5%);
+  --blue-surface:#e2f0f9; --blue-icon:#d1e8f6; --blue-text:#245d84;
+  --violet-surface:#eee7f8; --violet-icon:#e4d8f4; --violet-text:#67428e;
+  --mint-surface:#e0f1e8; --mint-icon:#cce7d9; --mint-text:#195e50;
+  --peach-surface:#f9e8e0; --peach-icon:#f5d9cb; --peach-text:#923e24;
+  --rose-surface:#f9e7ec; --rose-text:#a33452;
+  --chart-primary:#146ba7; --chart-secondary:#19836e;
+  --priority-surface:#153e44; --priority-text:#f4fdfb; --priority-muted:#c6e3dc;
+  --priority-accent:#a4ebd4; --priority-inset:#28545a; --priority-line:#517b7c;
+  --nav-surface:#172e37; --nav-text:#e5f0f2; --nav-active:#dcf0e8; --nav-active-text:#154f45;
+  --auth-wash:linear-gradient(155deg,#d9eaf4 0%,#e5f3ef 56%,#f5faf8 100%);
+}
+:root[data-theme="dark"] {
+  --app-background:#101c24; --primary-surface:#192932; --surface-subtle:#243841;
+  --primary-text:#edf5f6; --secondary-text:#bbccd0; --muted-text:#afc4ca; --border:#354d57;
+  --brand-primary:#9ae2ce; --technology-accent:#acd7fa; --green-dark:#b5eadd; --green-soft:#24483f;
+  --control-line:#819da6; --workspace-wash:#101c24; --sidebar-wash:#14232b;
+  --active-wash:#24483f; --action-fill:#236d61; --action-hover:#297e70; --action-text:#ffffff;
+  --radius-card:22px; --radius-control:13px; --panel-shadow:0 5px 18px rgb(0 0 0 / 14%);
+  --blue-surface:#263e52; --blue-icon:#30526b; --blue-text:#b0dafa;
+  --violet-surface:#3b3451; --violet-icon:#4a3e68; --violet-text:#dfccfa;
+  --mint-surface:#24443c; --mint-icon:#305b4f; --mint-text:#a2e8ce;
+  --peach-surface:#453630; --peach-icon:#634438; --peach-text:#ffccb4;
+  --rose-surface:#48313f; --rose-text:#ffc3d2;
+  --chart-primary:#acd7fa; --chart-secondary:#86e0be;
+  --priority-surface:#244850; --priority-text:#f4fdfb; --priority-muted:#c6e3dc;
+  --priority-accent:#a4ebd4; --priority-inset:#315b60; --priority-line:#6a9191;
+  --nav-surface:#243940; --nav-text:#e5f0f2; --nav-active:#a8e4cf; --nav-active-text:#15453d;
+  --auth-wash:linear-gradient(155deg,#233c4c,#22443e 56%,#182b30);
+}
+
+/* Application shell: consistent typography and quieter navigation. */
+.anx-app.anx-app { background:var(--workspace-wash); letter-spacing:-.012em; }
+.anx-app .anx-header { background:var(--sidebar-wash); border-bottom:1px solid var(--line); }
+.anx-app .anx-header-search { border-color:var(--line); border-radius:999px; min-height:46px; padding-inline:16px; }
+.anx-app .anx-header-search:hover:not(:disabled) { background:var(--mint-surface); color:var(--brand-primary); }
+.anx-app .anx-icon-button,.auth-shell .anx-icon-button { border-radius:50%; }
+.anx-app .anx-logo-text strong { letter-spacing:-.045em; }
+.anx-app .anx-panel,.anx-app .care-card { background:var(--paper); border-radius:var(--radius-card); }
+.anx-app .anx-panel { padding:clamp(16px,2vw,24px); }
+.anx-app .anx-panel-heading h2 { letter-spacing:-.025em; }
+.anx-app .care-button:not(.care-button-secondary),.anx-app .anx-soft-button { border-radius:var(--radius-control); min-height:46px; }
+.anx-app .care-button:not(.care-button-secondary) { font-weight:670; }
+.anx-app .anx-soft-button { background:var(--paper); border-color:var(--line); }
+.anx-app .anx-soft-button:hover:not(:disabled) { background:var(--mint-surface); border-color:var(--brand-primary); color:var(--brand-primary); }
+.anx-app .care-field :is(input,select,textarea) { border-radius:var(--radius-control); background:var(--paper); }
+.anx-app .anx-role { border-radius:999px; font-size:.8rem; padding:4px 10px; }
+.anx-app .anx-role-administrator { background:var(--mint-surface); color:var(--mint-text); border-color:transparent; }
+.anx-app .anx-role-caregiver { background:var(--blue-surface); color:var(--blue-text); border-color:transparent; }
+.anx-app .anx-sidebar .anx-desktop-navigation button[aria-current="page"] {
+  background:var(--active-wash); color:var(--brand-primary); border-color:transparent;
+}
+.anx-app .anx-desktop-navigation button { border-radius:14px; }
+.anx-app .anx-workspace-switch { border-radius:13px; }
+
+/* The important next action is a real link, not a synthetic score. */
+.anx-overview { container-type:inline-size; }
+.anx-overview .anx-dashboard-heading { justify-content:space-between; gap:10px 16px; margin-bottom:20px; }
+.anx-dashboard-date strong { font-size:clamp(1.65rem,3.5vw,2.25rem); letter-spacing:-.045em; line-height:1.2; }
+.anx-dashboard-date span { font-size:.9rem; }
+.anx-dashboard-heading .anx-dashboard-space { border-radius:999px; padding-inline:14px 8px; min-height:46px; }
+.anx-dashboard-heading .anx-demo-label { flex:1 1 100%; margin:0; }
+.anx-overview .anx-dashboard-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+.anx-priority-card {
+  grid-column:1/-1; display:grid; align-content:space-between; gap:16px; min-width:0;
+  padding:20px; background:var(--priority-surface); color:var(--priority-text);
+  border:1px solid var(--priority-line); border-radius:24px; box-shadow:var(--panel-shadow);
+}
+.anx-priority-head { display:flex; align-items:center; flex-wrap:wrap; gap:9px 12px; }
+.anx-priority-icon { width:44px; height:44px; display:grid; place-items:center; flex:none; background:var(--priority-inset); color:var(--priority-accent); border:1px solid var(--priority-line); border-radius:15px; }
+.anx-priority-head h2 { color:var(--priority-text); font-weight:680; font-size:1.0625rem; line-height:1.3; margin:0; }
+.anx-priority-head p { color:var(--priority-muted); font-size:.8rem; margin:3px 0 0; }
+.anx-priority-list { min-height:44px; display:inline-flex; align-items:center; gap:2px; margin-inline-start:auto; color:var(--priority-muted); font-size:.82rem; font-weight:600; text-decoration:none; }
+.anx-priority-list:hover { color:var(--priority-text); text-decoration:underline; }
+.anx-priority-main { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
+.anx-priority-copy { min-width:0; }
+.anx-priority-count { display:block; font-size:clamp(2.8rem,5vw,3.5rem); font-weight:730; line-height:1.06; letter-spacing:-.065em; font-variant-numeric:tabular-nums; }
+.anx-priority-count small { font-size:1rem; font-weight:570; letter-spacing:normal; }
+.anx-priority-copy p { color:var(--priority-muted); margin:8px 0 0; font-size:.875rem; }
+.anx-care-ring { width:clamp(92px,12vw,120px); aspect-ratio:1; position:relative; display:grid; place-items:center; flex:none; }
+.anx-care-ring svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+.anx-care-ring circle { fill:none; stroke-width:9; }
+.anx-ring-track { stroke:var(--priority-line); }
+.anx-ring-value { stroke:var(--priority-accent); stroke-linecap:round; }
+.anx-care-ring > span { display:grid; text-align:center; gap:2px; position:relative; }
+.anx-care-ring strong { font-size:1.45rem; font-weight:730; font-variant-numeric:tabular-nums; line-height:1.1; }
+.anx-care-ring small { font-size:.72rem; font-weight:530; color:var(--priority-muted); }
+.anx-care-ring strong small { margin-inline-start:2px; font-size:.9rem; }
+.anx-priority-next,.anx-priority-empty {
+  display:flex; align-items:center; gap:11px; min-height:64px; min-width:0; padding:11px 13px;
+  border:1px solid var(--priority-line); border-radius:16px; background:var(--priority-inset); color:var(--priority-text);
+}
+.anx-priority-next { text-decoration:none; }
+.anx-priority-next > svg,.anx-priority-empty > svg { flex:none; color:var(--priority-accent); }
+.anx-priority-next > span:nth-child(2) { display:grid; gap:2px; flex:1; min-width:0; }
+.anx-priority-next small { color:var(--priority-muted); font-size:.78rem; }
+.anx-priority-next strong { font-size:1rem; font-weight:690; overflow-wrap:anywhere; }
+.anx-priority-arrow { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--priority-accent); color:var(--nav-active-text); flex:none; }
+.anx-priority-next:hover { border-color:var(--priority-accent); }
+.anx-priority-next:focus-visible,.anx-priority-list:focus-visible { outline:2px solid var(--priority-accent); outline-offset:3px; }
+.anx-priority-empty { font-size:.9rem; color:var(--priority-muted); }
+.anx-app .anx-stat { min-height:140px; border-radius:22px; padding:16px; border-color:color-mix(in srgb,var(--tile-tone) 13%,transparent); background:var(--tile); gap:12px; }
+.anx-app .anx-stat .anx-stat-icon { width:42px; height:42px; border-radius:15px; }
+.anx-app .anx-stat .anx-stat-icon svg { width:23px; height:23px; }
+.anx-stat-top { align-items:center; }
+.anx-stat-top > div { display:grid; gap:4px; }
+.anx-stat-value { font-size:clamp(1.35rem,2.55vw,1.9rem); font-weight:730; letter-spacing:-.045em; }
+.anx-stat-label { color:var(--ink); font-size:.9rem; }
+.anx-stat-note { font-size:.85rem; }
+.anx-overview .anx-stat.tone-blue { grid-column:1/-1; min-height:110px; align-content:center; }
+@container (min-width:750px) {
+  .anx-overview .anx-dashboard-stats { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .anx-priority-card { grid-column:span 2; grid-row:span 2; min-height:280px; padding:24px; }
+  .anx-overview .anx-stat.tone-blue { grid-column:span 2; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); align-items:center; min-height:96px; }
+}
+
+/* Bento health cards and a readable, single vertical schedule timeline. */
+.anx-overview .anx-dashboard-grid { gap:16px; }
+.anx-overview .anx-panel-heading { margin-bottom:16px; }
+.anx-overview .anx-health { container-type:inline-size; }
+.anx-overview .anx-health-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.anx-app .anx-overview .anx-metric { border-radius:17px; min-width:0; padding:12px; border:1px solid transparent; grid-template-columns:minmax(0,1fr); gap:4px; }
+.anx-app .anx-overview .anx-metric > svg { margin:0; width:19px; height:19px; }
+.anx-app .anx-overview .metric-blood_pressure { grid-column:1/-1; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; padding:16px; background:var(--blue-surface); }
+.anx-app .anx-overview .metric-blood_pressure > svg { width:28px; height:28px; color:var(--blue-text); }
+.anx-app .anx-overview .metric-blood_pressure h3 { font-size:1rem; }
+.anx-app .anx-overview .metric-blood_pressure .anx-metric-value { font-size:clamp(1.5rem,3vw,2rem); }
+.anx-app .anx-overview .anx-metric h3 { font-weight:640; }
+.anx-app .anx-overview .anx-metric .anx-metric-value { font-variant-numeric:tabular-nums; line-height:1.25; font-weight:730; }
+.anx-app .anx-overview .anx-metric-value span { display:inline; font-size:.78rem; font-weight:500; letter-spacing:normal; }
+.anx-app .anx-overview .anx-measure-meta { font-size:.75rem; line-height:1.4; color:var(--muted); }
+.anx-app .anx-overview .metric-weight { grid-column:1/-1; grid-template-columns:auto minmax(0,1fr); }
+@container (min-width:390px) {
+  .anx-overview .anx-health-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .anx-app .anx-overview .metric-weight { grid-column:auto; grid-template-columns:minmax(0,1fr); }
+}
+.anx-app .anx-overview a.anx-metric:hover { border-color:var(--brand-primary); box-shadow:none; }
+.anx-dashboard-timeline { max-height:420px; padding-inline:0; }
+.anx-dash-event { min-height:62px; gap:8px; }
+.anx-app .anx-event-body { min-height:46px; border-radius:13px; padding:9px 12px; background:var(--surface-subtle); border-color:transparent; }
+.anx-app .anx-event-body:hover { border-color:var(--brand-primary); background:var(--mint-surface); }
+.anx-event-status { border-radius:999px; padding:4px 9px; font-weight:600; }
+.anx-app .anx-timeline-handover { margin-top:14px; }
+.anx-app .anx-overview-trend .anx-health-chart { max-height:280px; }
+
+/* Space selection, record pages, calendar and health tabs use one component language. */
+.anx-app .anx-workspace-card { min-height:184px; padding:23px; border-radius:22px; box-shadow:var(--panel-shadow); }
+.anx-app .anx-workspace-symbol { width:54px; height:54px; border-radius:18px; }
+.anx-app .anx-workspace-symbol svg { width:25px; height:25px; }
+.anx-workspace-card-top .anx-workspace-arrow { margin:0; padding:9px; width:36px; height:36px; border-radius:50%; background:var(--surface-subtle); }
+.anx-workspace-card-copy strong { font-size:1.35rem; letter-spacing:-.03em; }
+.anx-app .anx-workspace-card:hover:not(:disabled) { border-color:var(--space-accent); background:var(--paper); }
+.anx-app .anx-workspaces-actions button { border-radius:999px; min-height:48px; padding-inline:18px; }
+.anx-app .anx-settings-menu,.anx-app .anx-more-links { border-radius:22px; overflow:hidden; }
+.anx-app .anx-row-card { min-height:64px; padding:14px 16px; gap:12px; }
+.anx-app .anx-row-card .anx-icon:first-child { color:var(--brand-primary); width:24px; height:24px; }
+.anx-app .anx-record-list { border-radius:20px; }
+.anx-app .anx-record-list > .anx-panel { padding:16px; }
+.anx-app .anx-record-list > .anx-schedule-entry { padding:16px; }
+.anx-app .anx-metric-tabs { padding:5px; gap:4px; background:var(--surface-subtle); border:1px solid var(--line); border-radius:19px; }
+.anx-app .anx-metric-tabs button { font-weight:550; border-radius:14px; }
+.anx-app .anx-metric-tabs button[aria-pressed="true"] { background:var(--paper); color:var(--brand-primary); box-shadow:var(--panel-shadow); font-weight:700; }
+.anx-app .anx-calendar-view { padding:4px; background:var(--surface-subtle); border-radius:999px; width:max-content; max-width:100%; }
+.anx-app .anx-calendar-view button { min-width:46px; border-radius:999px; }
+.anx-app .anx-calendar-view button[aria-pressed="true"] { background:var(--action-fill); color:var(--action-text); }
+.anx-app .anx-calendar-days { gap:4px; padding-block:4px; border:0; }
+.anx-app .anx-calendar-days button { border:1px solid transparent; border-radius:13px; background:var(--surface-subtle); }
+.anx-app .anx-calendar-days button[aria-pressed="true"] { background:var(--mint-surface); border-color:var(--brand-primary); box-shadow:none; }
+.anx-app .anx-calendar-days button[aria-current="date"] strong { border-radius:999px; background:var(--action-fill); color:var(--action-text); }
+.anx-app .anx-calendar-days button[aria-pressed="true"] small { color:var(--mint-text); }
+.anx-app .anx-calendar-days button.is-other-month:not([aria-pressed="true"]) { background:transparent; }
+.anx-app .anx-latest-measure .anx-measure-value { font-size:clamp(2.2rem,6vw,3.25rem); letter-spacing:-.05em; }
+.anx-app .anx-chart-card { padding:clamp(16px,2.2vw,25px); }
+.anx-app .care-dialog { border-radius:24px; }
+
+/* Calm login / onboarding, without adding fake clinical measurements. */
+.auth-shell { background:var(--workspace-wash); }
+.auth-shell .auth-identity { background:var(--auth-wash); border:0; }
+.auth-shell .auth-identity-copy .auth-identity-title { letter-spacing:-.055em; font-size:clamp(2.5rem,5vw,4.3rem); font-weight:720; }
+.auth-shell .auth-identity-copy .anx-kicker { color:var(--brand-primary); font-weight:700; letter-spacing:.1em; }
+.auth-shell .auth-stage { background:var(--workspace-wash); }
+.auth-shell .auth-card:not(.auth-loading) { max-width:460px; border:1px solid var(--line); border-radius:26px; background:var(--paper); padding:clamp(21px,3.5vw,38px); box-shadow:var(--panel-shadow); }
+.auth-shell .auth-card h1 { font-size:clamp(1.75rem,3.1vw,2.3rem); letter-spacing:-.04em; }
+.auth-shell .login-form input { border-radius:14px; min-height:50px; background:var(--paper); }
+.auth-shell .login-form button,.auth-shell .auth-preview-enter { border-radius:999px; min-height:50px; }
+.auth-shell .auth-stage .auth-theme { inset-block-start:12px; inset-inline-end:14px; }
+
+/* Floating capsule navigation only on smaller screens. The same actions remain available. */
+@media (max-width:1023px) {
+  .anx-app.anx-app { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
+  .anx-app .anx-bottom-navigation {
+    inset:auto max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    max-width:560px; margin-inline:auto; padding:6px; gap:3px; border:1px solid var(--nav-surface); border-radius:32px;
+    background:var(--nav-surface); box-shadow:0 8px 24px rgba(16,42,48,.18);
+  }
+  .anx-app .anx-bottom-navigation button { color:var(--nav-text); min-height:54px; border-radius:26px; font-size:.72rem; gap:3px; padding:3px 1px; }
+  .anx-app .anx-bottom-navigation button > span { width:30px; height:30px; border-radius:50%; }
+  .anx-app .anx-bottom-navigation button[aria-current="page"] { background:var(--nav-active); color:var(--nav-active-text); font-weight:710; }
+  .anx-app .anx-bottom-navigation .anx-nav-ai > span { background:var(--priority-accent); color:var(--nav-active-text); }
+  .anx-app .anx-bottom-navigation button:focus-visible { outline:2px solid var(--priority-accent); outline-offset:1px; }
+  .anx-app[data-text-size="large"] .anx-bottom-navigation button { font-size:.84rem; }
+  html[data-app-keyboard="open"] .anx-bottom-navigation { visibility:hidden; }
+}
+@media (min-width:1024px) {
+  .anx-app .anx-sidebar { background:var(--sidebar-wash); padding:28px 17px; gap:26px; }
+  .anx-app .anx-header { background:var(--workspace-wash); border:0; }
+  .anx-app .care-content[data-view="home"] { padding-block-start:15px; }
+}
+@media (max-width:559px) {
+  .anx-overview .anx-dashboard-stats,.anx-overview .anx-dashboard-grid { gap:12px; }
+  .anx-priority-card { padding:16px; gap:13px; }
+  .anx-priority-head { gap:7px 10px; }
+  .anx-priority-head p { font-size:.75rem; }
+  .anx-priority-list { margin-inline-start:0; min-height:44px; }
+  .anx-app .anx-stat { padding:12px; min-height:144px; }
+  .anx-app .anx-stat .anx-stat-icon { width:36px; height:36px; border-radius:12px; }
+  .anx-overview .anx-stat.tone-blue { min-height:106px; }
+  .anx-app .anx-workspace-card { min-height:145px; padding:17px; gap:12px; }
+  .anx-app .anx-workspace-symbol { width:43px; height:43px; border-radius:14px; }
+  .anx-dashboard-timeline { max-height:none; overflow:visible; }
+  .anx-app .anx-event-body { padding:8px; gap:5px; }
+  .anx-event-status { font-size:.74rem; padding:3px 6px; }
+  .auth-shell .auth-stage { padding:58px 14px 24px; }
+}
+@media (max-width:360px) {
+  .anx-overview .anx-health-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .anx-app .anx-overview .metric-blood_pressure { grid-column:1/-1; }
+  .anx-app .anx-bottom-navigation { inset-inline:6px; }
+  .anx-priority-count { font-size:2.65rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .anx-app .anx-priority-next,.anx-app .anx-stat,.anx-app .anx-metric { transition:none; }
+}
