@@ -151,8 +151,6 @@
 .care-condition-other { grid-column: 1 / -1; }
 .care-condition-other-panel { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--green-soft); }
 .care-condition-other-panel p { margin: 12px 0 0; }
-.care-custom-condition { display: flex; gap: 12px; align-items: end; }
-.care-custom-condition .care-field { flex: 1; }
 .care-team-group h3 { font-size: 1em; margin: 0 0 10px; }
 .care-team-group ul { list-style: none; margin: 0; padding: 0; }
 .care-team-group li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -179,8 +177,6 @@
 .care-radio-group label, .care-confirm-allergy { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
 .care-radio-group input, .care-confirm-allergy input { width: 20px; height: 20px; accent-color: var(--green); flex-shrink: 0; }
 .care-radio-group p { margin: 0; }
-.care-entry-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
-.care-entry-chips li { display: flex; align-items: center; gap: 8px; background: var(--green-soft); padding: 0 8px 0 12px; border-radius: 10px; max-width: 100%; overflow-wrap: anywhere; }
 .care-contact-fields { display: grid; gap: 16px; }
 .care-small { font-size: .8em; }
 .care-wizard-actions { position: sticky; bottom: -28px; background: var(--cream); border-top: 1px solid var(--line); padding: 16px 0 max(16px, env(safe-area-inset-bottom)); }
@@ -208,7 +204,6 @@
   .care-wizard-actions { bottom: 0; flex-wrap: nowrap; }
   .care-wizard-actions .care-button { flex: 1; padding-inline: 10px; }
   .care-form-grid { grid-template-columns: minmax(0, 1fr); }
-  .care-custom-condition { flex-direction: column; align-items: stretch; }
   .care-form-actions { flex-wrap: wrap; }
   .care-mobile-nav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: grid; gap: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--paper); border-top: 1px solid var(--line); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(24, 52, 47, .05); }
   .care-mobile-nav button { display: grid; justify-items: center; gap: 4px; padding: 8px 2px; min-height: 58px; font-size: 12px; border: 0; border-radius: 10px; color: var(--muted); background: transparent; cursor: pointer; }

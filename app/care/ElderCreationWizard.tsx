@@ -38,7 +38,9 @@ export function ElderCreationWizard({ onSave, saving, error, account, page, onNe
   const [validation, setValidation] = useState("");
   const [pending, setPending] = useState({ condition: "", allergy: "" });
   const [attempt,setAttempt]=useState(0);
+  const [showDrugIssue,setShowDrugIssue]=useState(false);
   const errors=attempt ? creationErrors(draft,step,pending) : {};
+  if(!showDrugIssue)delete errors.drug;
   useEffect(()=>{setAttempt(0);setValidation("");},[step]);
   useEffect(()=>{
     if(!attempt)return;
@@ -67,6 +69,7 @@ export function ElderCreationWizard({ onSave, saving, error, account, page, onNe
     const problem = step === 1 ? validateCreationBasic(candidate) : validateCreation(draft);
     if(Object.keys(creationErrors(candidate,step,pending)).length){
       setValidation("");
+      setShowDrugIssue(!!creationErrors(candidate,step,pending).drug);
       setAttempt(n=>n+1);
       return;
     }
@@ -95,7 +98,10 @@ export function ElderCreationWizard({ onSave, saving, error, account, page, onNe
     <fieldset disabled={saving}>
       {/* Keep both steps mounted so custom-entry buffers and date values survive Back/Next. */}
       <div data-step="1" tabIndex={-1} hidden={step !== 1}><ElderBasicInfoStep draft={draft} onChange={onChange} errors={errors} /></div>
-      <div data-step="2" tabIndex={-1} hidden={step !== 2}><ElderCareInfoStep errors={errors} draft={draft} onChange={onChange} account={account} onPending={(key, value) => setPending(current => ({ ...current, [key]: value }))} /></div>
+      <div data-step="2" tabIndex={-1} hidden={step !== 2}><ElderCareInfoStep errors={errors} draft={draft} onChange={onChange} account={account} onPending={(key,value)=>{
+        if(key==="allergy")setShowDrugIssue(false);
+        setPending(current=>({...current,[key]:value}));
+      }} /></div>
     </fieldset>
     {(validation || (step === 2 && error)) && <p role="alert" className="care-notice care-notice-error">{validation || error}</p>}
     {page ? <div className="setup-actions">

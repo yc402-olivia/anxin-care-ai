@@ -247,3 +247,76 @@ body:has(dialog.picker-panel[open]) { overflow:hidden; }
 .care-creation-wizard .care-confirm-allergy + .field-warning { margin-top:-10px; }
 :root[data-theme=dark] .anx-app .care-creation-wizard .field-warning,
 :root[data-theme=dark] .anx-app .care-creation-wizard .care-field > .field-warning { color:#ff989e; }
+
+/* Inline entries share a single action column with their saved rows. */
+.care-inline-entry { position:relative; min-width:0; }
+.care-wizard-section .care-inline-entry .care-field input:not([type=checkbox],[type=radio]) {
+  background:transparent; border:0; border-bottom:1px solid var(--entry-field,var(--control-line));
+  border-radius:0; padding:9px 48px 9px 0; min-height:46px; color:var(--mist-text,var(--ink));
+}
+.care-wizard-section .care-inline-entry .care-field input:focus {
+  outline:none; box-shadow:inset 0 -2px var(--entry-brand,var(--green));
+}
+.care-wizard-section .care-inline-entry .care-field input[aria-invalid=true] {
+  box-shadow:inset 0 -2px #b05757;
+}
+.care-inline-entry .entry-action { position:absolute; bottom:1px; right:0; }
+.care-wizard-section button.entry-action {
+  display:grid; place-items:center; padding:0; margin:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none; width:44px; height:44px; min-height:44px;
+  color:var(--entry-brand,var(--green)); cursor:pointer;
+}
+.care-wizard-section .entry-action:disabled { color:var(--entry-field,var(--control-line)); cursor:default; opacity:1; }
+.care-wizard-section .allergy-row .entry-action { color:var(--mist-muted,var(--muted)); }
+.care-wizard-section button.entry-action:focus-visible { outline:none; box-shadow:inset 0 -2px currentColor; }
+.allergy-list { list-style:none; padding:0; margin:0; min-width:0; }
+.allergy-list li { display:grid; grid-template-rows:1fr; }
+.allergy-list li>div { min-height:0; overflow:hidden; }
+.allergy-row {
+  display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:6px; align-items:center;
+  min-height:48px; color:var(--mist-text,var(--ink)); font-size:1rem; font-weight:400;
+  border-bottom:1px solid var(--mist-line,var(--line)); text-align:left; overflow-wrap:anywhere;
+}
+.allergy-row span { padding-block:10px; line-height:1.5; }
+.allergy-list li[aria-hidden=true] { pointer-events:none; grid-template-rows:0fr; opacity:0; }
+@keyframes allergy-appear { from { opacity:0; transform:translateY(-3px); } }
+@media(prefers-reduced-motion:no-preference){
+  .allergy-list li { transition:grid-template-rows .25s ease,opacity .2s ease; }
+  .allergy-list li[aria-hidden=false] { animation:allergy-appear .3s ease-out; }
+}
+@media not (forced-colors:active) {
+  .care-creation-wizard :is(.care-radio-group,.care-confirm-allergy) input {
+    appearance:none; box-sizing:border-box; display:grid; place-items:center; width:18px; height:18px;
+    min-height:18px; padding:0; margin:0; border:1.5px solid #8095a3; background:none;
+    border-radius:4px; cursor:pointer; color:var(--entry-brand,var(--green)); box-shadow:none;
+  }
+  .care-creation-wizard .care-radio-group input[type=radio] { border-radius:50%; }
+  .care-creation-wizard :is(.care-radio-group,.care-confirm-allergy) input:checked { border-color:currentColor; }
+  .care-creation-wizard .care-confirm-allergy input:checked { background:currentColor; }
+  .care-creation-wizard :is(.care-radio-group,.care-confirm-allergy) input::after {
+    content:""; width:10px; height:10px; border-radius:50%; background:currentColor; opacity:0;
+  }
+  .care-creation-wizard .care-confirm-allergy input::after {
+    background:none; border:solid var(--paper); border-width:0 2px 2px 0; border-radius:0;
+    width:5px; height:10px; transform:translateY(-1px) rotate(45deg);
+  }
+  .care-creation-wizard :is(.care-radio-group,.care-confirm-allergy) input:checked::after { opacity:1; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .care-creation-wizard :is(.care-radio-group,.care-confirm-allergy) input::after { transition:opacity .18s ease; }
+}
+
+.drug-suggestions { list-style:none; padding:0; margin:0; font-size:16px; }
+.drug-suggestions [role=option] {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; min-height:46px; padding:6px 0;
+  cursor:pointer; color:var(--mist-text,var(--ink)); border-bottom:1px solid var(--mist-line,var(--line));
+  font-weight:400; overflow-wrap:anywhere;
+}
+.drug-suggestions mark { background:none; color:var(--entry-brand,var(--green)); font-weight:600; }
+.drug-suggestions [role=option] span+span { color:var(--mist-muted,var(--muted)); font-size:.9em; }
+.drug-suggestions [role=option][aria-selected=true] { background:var(--mist-soft,var(--green-soft)); }
+@media(hover:hover) { .drug-suggestions [role=option]:hover { background:var(--mist-soft,var(--green-soft)); } }
+@media(prefers-reduced-motion:no-preference) { .drug-suggestions { animation:picker-reveal .2s ease-out; } }
+.drug-suggestions { max-height:min(300px,36dvh); overflow-y:auto; overscroll-behavior:contain; }
+.drug-suggestions [role=option] { row-gap:2px; line-height:1.45; }
+.drug-suggestions [role=option] span { min-width:0; }

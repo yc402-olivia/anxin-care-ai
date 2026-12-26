@@ -1,20 +1,135 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { Plus, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { indexDrugs, normalizeDrug, suggestDrugs } from "./drugSuggestions";
 import { commonConditions } from "./profiles";
+import { medicationNameLimit } from "./creation";
 import type { AccountContact, AllergyStatus, CreationDraft, CreationErrors } from "./creation";
 
-function EntryInput({ issue, label, placeholder, onAdd, onPending, addLabel = "＋ 加入" }: { issue?:string; label: string; placeholder?: string; onAdd: (value: string) => boolean; onPending?: (value: string) => void; addLabel?: string }) {
+let catalog:Promise<ReturnType<typeof indexDrugs>> | undefined;
+function loadCatalog(){
+  return catalog ??= fetch(new URL("./drug-catalog.json",import.meta.url))
+    .then(response=>{
+      if(!response.ok)throw new Error("Drug catalog unavailable");
+      return response.json();
+    }).then(data=>indexDrugs(data.rows))
+    .catch(error=>{catalog=undefined;throw error;});
+}
+
+function EntryInput({ drugs, issue, label, placeholder, onAdd, onPending, addLabel = "加入過敏藥物" }: { drugs?:string[]; issue?:string; label: string; placeholder?: string; onAdd: (value: string) => boolean; onPending?: (value: string) => void; addLabel?: string }) {
   const issueId=useId();
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
-  function add() {
-    const clean = value.trim();
-    if (!clean || clean.length > 80) { setError("請輸入 1–80 字的名稱。"); return; }
+  const [query,setQuery]=useState("");
+  const [active,setActive]=useState(-1);
+  const [searching,setSearching]=useState(false);
+  const [composing,setComposing]=useState(false);
+  const input=useRef<HTMLInputElement>(null);
+  const listId=issueId+"-options";
+  useEffect(()=>{
+    if(!drugs || !searching || composing || !value)return;
+    const timer=setTimeout(()=>setQuery(value),120);
+    return ()=>clearTimeout(timer);
+  },[value,searching,composing,!!drugs]);
+  const [index,setIndex]=useState<ReturnType<typeof indexDrugs>>();
+  const [unavailable,setUnavailable]=useState(false);
+  const enabled=!!drugs;
+  const limit=enabled?medicationNameLimit:80;
+  useEffect(()=>{
+    if(!enabled || index)return;
+    let live=true;
+    loadCatalog().then(data=>{
+      if(live){setActive(-1);setIndex(data);setUnavailable(false);}
+    },()=>{if(live)setUnavailable(true);});
+    return ()=>{live=false;};
+  },[enabled,index,searching]);
+  const results=useMemo(()=>drugs && searching && !composing && query===value
+    ?suggestDrugs(value,drugs,index):[],[drugs,searching,composing,query,value,index]);
+  useEffect(()=>{
+    if(active>=0)document.getElementById(listId+"-"+active)?.scrollIntoView({block:"nearest"});
+  },[listId,active]);
+  const open=results.length>0;
+  function close(){setSearching(false);setActive(-1);setQuery("");}
+  function add(text=value) {
+    const clean = text.trim();
+    close();
+    if(drugs?.some(item=>normalizeDrug(item)===normalizeDrug(clean))){
+      setError("這項藥物已加入。");return;
+    }
+    if (!clean || clean.length > limit) { setError(`請輸入 1–${limit} 字的名稱。`); return; }
     if (!onAdd(clean)) { setError("最多可加入 30 項。"); return; }
     setValue(""); setError(""); onPending?.("");
   }
-  return <><div className="care-custom-condition"><label className="care-field"><span>{label}</span><input aria-invalid={!!(issue || error)} aria-describedby={issue || error ? issueId:undefined} value={value} maxLength={80} placeholder={placeholder} onChange={e => { setValue(e.target.value); setError(""); onPending?.(e.target.value); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); add(); } }} /></label><button type="button" className="care-button care-button-secondary" onClick={add}>{addLabel}</button></div>{(issue || error) && <span id={issueId} className="field-warning" role="alert">{error || issue}</span>}</>;
+  return <>
+    <div className="care-inline-entry">
+      <label className="care-field">
+        <span>{label}</span>
+        <input ref={input} role={drugs?"combobox":undefined} autoComplete={drugs?"off":undefined}
+          aria-autocomplete={drugs?"list":undefined} aria-expanded={drugs?open:undefined}
+          aria-controls={open?listId:undefined} aria-activedescendant={results[active]?listId+"-"+active:undefined}
+          onFocus={()=>{if(value && !issue)setSearching(true);}} onBlur={close}
+          onCompositionStart={()=>setComposing(true)} onCompositionEnd={e=>{
+            const text=e.currentTarget.value;
+            setComposing(false);setActive(-1);setValue(text);setSearching(true);onPending?.(text);
+          }}
+          aria-invalid={!!(issue || error)} aria-describedby={issue || error ? issueId:undefined}
+          value={value} maxLength={limit} inputMode="text" placeholder={placeholder} enterKeyHint="done"
+          onChange={e=>{setActive(-1);setSearching(true);setValue(e.target.value);setError("");onPending?.(e.target.value);}}
+          onKeyDown={e=>{
+            if(composing || e.nativeEvent.isComposing || e.keyCode===229)return;
+            if(open && (e.key==="ArrowDown" || e.key==="ArrowUp")){
+              e.preventDefault();
+              setActive(e.key==="ArrowDown"?(active+1)%results.length:active<=0?results.length-1:active-1);
+            } else if(open && e.key==="Escape"){
+              e.preventDefault();e.stopPropagation();close();
+            } else if(e.key==="Enter"){
+              e.preventDefault();
+              if(value.trim())add(results[active]?.name ?? value);
+            }
+          }}/>
+      </label>
+      <button type="button" className="entry-action" aria-label={addLabel} title={addLabel}
+        disabled={!value.trim()} onMouseDown={e=>e.preventDefault()} onClick={()=>add()}><Plus size={21} strokeWidth={1.6} aria-hidden/></button>
+    </div>
+    {enabled && searching && value && !index && <small role="status">{unavailable?"藥名清單暫時無法載入，可手動加入。":"正在載入藥名…"}</small>}
+    {open && <ul key={query} className="drug-suggestions" role="listbox" id={listId} aria-label="藥名建議">
+      {results.map(({name,match,detail,start,length},i)=>
+        <li key={name} id={listId+"-"+i} role="option" aria-selected={active===i}
+          onMouseDown={e=>e.preventDefault()} onClick={()=>{add(name);input.current?.focus({preventScroll:true});}}>
+          <span>{match.slice(0,start)}<mark>{match.slice(start,start+length)}</mark>{match.slice(start+length)}</span>
+          {detail && <span>{detail}</span>}
+        </li>)}
+    </ul>}
+    {(issue || error) && <span id={issueId} className="field-warning" role="alert">{error || issue}</span>}
+  </>;
+}
+
+// Remove from the form immediately. Keep only the outgoing row during its exit animation.
+function AllergyList({entries,onEntries}:{entries:string[];onEntries:(next:string[])=>void}) {
+  const [rows,setRows]=useState(entries);
+  useEffect(()=>{
+    if(!rows.some(item=>!entries.includes(item))) {
+      setRows(entries);
+      return;
+    }
+    const timer=setTimeout(()=>setRows(entries),matchMedia("(prefers-reduced-motion: reduce)").matches?0:250);
+    return ()=>clearTimeout(timer);
+  },[entries,rows]);
+  const visible=[...rows,...entries.filter(item=>!rows.includes(item))];
+  if(!visible.length)return null;
+  return <ul className="allergy-list" aria-label="已加入的過敏藥物" aria-live="polite">
+    {visible.map(item=>{
+      const removed=!entries.includes(item);
+      return <li key={item} aria-hidden={removed}>
+        <div><div className="allergy-row">
+          <span>{item}</span>
+          <button type="button" className="entry-action" aria-label={`移除過敏藥物：${item}`} disabled={removed}
+            onClick={()=>onEntries(entries.filter(a=>a!==item))}><X size={17} strokeWidth={1.6} aria-hidden/></button>
+        </div></div>
+      </li>;
+    })}
+  </ul>;
 }
 
 export function ChronicConditionSelector({ value, onChange, onPending, issue }: { issue?:string; value: string[]; onChange: (value: string[]) => void; onPending?: (value: string) => void }) {
@@ -43,7 +158,7 @@ export function ChronicConditionSelector({ value, onChange, onPending, issue }: 
     </div></fieldset>
     <div ref={panel} id={panelId} hidden={!otherOpen} className="care-condition-other-panel">
       <EntryInput issue={issue} label="其他疾病" placeholder="請輸入疾病名稱" addLabel="加入疾病" onAdd={add} onPending={text => { setPending(text); onPending?.(text); }} />
-      {pending.trim() && <p className="care-muted care-small">填寫後請按「加入疾病」，或取消勾選「其他」暫不加入。</p>}
+      {pending.trim() && <p className="care-muted care-small">填寫後請按「＋」，或取消勾選「其他」暫不加入。</p>}
     </div>
     {error && <p role="alert" className="care-notice care-notice-error">{error}</p>}
   </section>;
@@ -58,11 +173,11 @@ export function MedicationAllergySelector({ errors={}, required=false, status, e
       {errors.status && <span className="field-warning" role="alert" id={id+"-status"}>{errors.status}</span>}
     </fieldset>
     <div hidden={status !== "known"}>
-      <EntryInput issue={errors.drug} label="已知過敏藥物" placeholder="例如：Penicillin" onPending={onPending} onAdd={item => { if (entries.includes(item)) return true; if (entries.length >= 30) return false; onEntries([...entries, item]); return true; }} />
-      {entries.length > 0 && <ul className="care-entry-chips">{entries.map(item => <li key={item}><span>{item}</span><button type="button" className="care-text-button" aria-label={`移除過敏藥物：${item}`} onClick={() => onEntries(entries.filter(a => a !== item))}>×</button></li>)}</ul>}
+      <EntryInput drugs={entries} issue={errors.drug} label="已知過敏藥物" placeholder="輸入中文或英文藥名" onPending={onPending} onAdd={item => { if (entries.includes(item)) return true; if (entries.length >= 30) return false; onEntries([...entries, item]); return true; }} />
+      <AllergyList entries={entries} onEntries={onEntries}/>
     </div>
     {status !== "known" && entries.length > 0 && <p className="care-muted">原有藥物名稱仍保留，切回「有已知藥物過敏」可查看。</p>}
-    {onConfirm && <label className="care-confirm-allergy"><input type="checkbox" required={required} aria-invalid={!!errors.confirm} aria-describedby={errors.confirm?id+"-confirm":undefined} checked={confirmed || false} onChange={e => onConfirm(e.target.checked)} /><span>我已確認上述藥物過敏情況。</span></label>}
+    {onConfirm && <label className="care-confirm-allergy"><input type="checkbox" required={required} aria-invalid={!!errors.confirm} aria-describedby={errors.confirm?id+"-confirm":undefined} checked={confirmed || false} onChange={e => onConfirm(e.target.checked)} /><span>已確認上述藥物過敏情況</span></label>}
     {errors.confirm && <span className="field-warning" role="alert" id={id+"-confirm"}>{errors.confirm}</span>}
   </section>;
 }

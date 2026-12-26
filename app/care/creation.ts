@@ -42,9 +42,8 @@ export function validateCreation(draft: CreationDraft) {
   if (!draft.medication_allergy_confirmed) return "請勾選確認藥物過敏情況。";
   const allergyProblem = validateMedicationAllergies(draft.medication_allergy_status, draft.medication_allergies);
   if (allergyProblem) return allergyProblem;
-  for (const entries of [draft.chronic_conditions, draft.medication_allergies]) {
-    if (entries.length > 30 || entries.some(entry => !entry.trim() || entry.length > 80)) return "各類最多 30 項，每項名稱請控制在 80 字內。";
-  }
+  if (draft.chronic_conditions.length > 30 || draft.chronic_conditions.some(entry => !entry.trim() || entry.length > 80))
+    return "疾病最多 30 項，每項名稱請控制在 80 字內。";
   if (draft.care_notes.length > 2000) return "照護注意事項請控制在 2,000 字內。";
   if (!["later", "account", "other"].includes(draft.contact_mode)) return "請選擇緊急聯絡方式。";
   if (draft.contact_mode !== "later") {
@@ -54,10 +53,11 @@ export function validateCreation(draft: CreationDraft) {
   }
   return null;
 }
+export const medicationNameLimit = 512;
 export function validateMedicationAllergies(status: string, entries: string[]) {
   if (!["known", "none", "unknown"].includes(status)) return "請選擇藥物過敏狀態。";
   if (status === "known" && !entries.length) return "請加入至少一項已知過敏藥物。";
-  if (entries.length > 30 || entries.some(entry => !entry.trim() || entry.length > 80)) return "藥物名稱最多 30 項，每項請控制在 80 字內。";
+  if (entries.length > 30 || entries.some(entry => !entry.trim() || entry.length > medicationNameLimit)) return `藥物名稱最多 30 項，每項請控制在 ${medicationNameLimit} 字內。`;
   return null;
 }
 /** Explicit allowlist: no contact modes, account metadata or caregiver designation goes to the DB. */
@@ -89,11 +89,11 @@ export function creationErrors(draft:CreationDraft,step:number,pending={conditio
   }
   if(!draft.medication_allergy_status)errors.status="請選擇藥物過敏情況。";
   if(draft.medication_allergy_status==="known"){
-    if(pending.allergy.trim())errors.drug="請按「加入」儲存藥物名稱，或清空尚未加入的文字。";
+    if(pending.allergy.trim())errors.drug="請按「＋」加入藥物，或清空尚未加入的文字。";
     else if(!draft.medication_allergies.length)errors.drug="請加入至少一項已知過敏藥物。";
   }
   if(!draft.medication_allergy_confirmed)errors.confirm="請勾選確認藥物過敏情況。";
-  if(pending.condition.trim())errors.condition="請按「加入疾病」或清空尚未加入的文字。";
+  if(pending.condition.trim())errors.condition="請按「＋」加入疾病或清空尚未加入的文字。";
   if(draft.contact_mode!=="later"){
     if(!draft.emergency_name.trim())errors.emergency_name="請填寫聯絡人姓名。";
     if(!draft.emergency_phone.trim())errors.emergency_phone="請填寫聯絡電話。";

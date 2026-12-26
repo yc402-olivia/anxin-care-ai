@@ -74,6 +74,7 @@ test("wizard migration preserves legacy data, persists new fields and keeps RLS"
     const legacy = (await db.query("insert into public.elderly_profiles(name,user_id,allergies,medical_conditions,primary_caregiver,allergy_status) values ('舊長者',$1,'舊過敏備註','舊病史','舊照護者','known') returning *", [owner])).rows[0];
     await db.exec(await readFile(new URL("../supabase/migrations/20261013010000_creation_wizard.sql", import.meta.url), "utf8"));
     await db.exec(await readFile(new URL("../supabase/migrations/20261226000000_custom_relationship.sql", import.meta.url), "utf8"));
+    await db.exec(await readFile(new URL("../supabase/migrations/20261226010000_medication_name_length.sql", import.meta.url), "utf8"));
     await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub','${owner}',false);`);
     const old = (await db.query("select * from public.elderly_profiles where id=$1", [legacy.id])).rows[0];
     for (const key of ["allergies", "allergy_status", "medical_conditions", "primary_caregiver"]) assert.equal(old[key], legacy[key]);
@@ -89,7 +90,12 @@ test("wizard migration preserves legacy data, persists new fields and keeps RLS"
     assert.equal(row.primary_caregiver_member_id, null); assert.equal(row.allergies, "");
     assert.equal((await db.query("select * from public.care_team_members")).rows.length, 0);
     await assert.rejects(db.query("update public.elderly_profiles set medication_allergies=$1 where id=$2", [[], row.id]));
-    for (const invalid of [[""], [null], ["x".repeat(81)], Array(31).fill("drug")]) await assert.rejects(db.query("update public.elderly_profiles set medication_allergies=$1 where id=$2", [invalid, row.id]));
+    const longName="藥".repeat(512);
+    assert.equal(validateCreation({...minimum(),medication_allergy_status:"known",medication_allergies:[longName]}),null);
+    assert.ok(validateMedicationAllergies("known",[longName+"藥"]));
+    const updated=await db.query("update public.elderly_profiles set medication_allergies=$1 where id=$2 returning medication_allergies",[[longName],row.id]);
+    assert.deepEqual(updated.rows[0].medication_allergies,[longName]);
+    for (const invalid of [[""], [null], ["x".repeat(513)], Array(31).fill("drug")]) await assert.rejects(db.query("update public.elderly_profiles set medication_allergies=$1 where id=$2", [invalid, row.id]));
     await assert.rejects(db.query("update public.elderly_profiles set creator_relationship='admin' where id=$1", [row.id]));
     await db.exec(`select set_config('request.jwt.claim.sub','${other}',false);`);
     assert.deepEqual((await db.query("select * from public.elderly_profiles")).rows, []);
