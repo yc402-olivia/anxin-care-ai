@@ -7,5 +7,8 @@ export async function getPublicConfig(): Promise<Response> {
     configured: Boolean(supabaseUrl && supabasePublishableKey),
     supabaseUrl,
     supabasePublishableKey,
+    apple: process.env.AUTH_APPLE_ENABLED === "true",
+    google: process.env.AUTH_GOOGLE_ENABLED === "true",
+    passkey: process.env.AUTH_PASSKEY_ENABLED === "true",
   });
 }

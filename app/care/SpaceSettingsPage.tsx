@@ -1,4 +1,5 @@
 "use client";
+import { SpaceBackButton } from "./SpaceBackButton";
 import { useEffect, useState } from "react";
 import { AppIcon, DemoLabel } from "./AppDesign";
 import { CareDialog } from "./components";
@@ -16,10 +17,14 @@ export function SpaceSettingsPage({ profile, demo, context, onMembers, onProfile
   </div>{context&&!context.can_manage&&<p className="anx-form-help">照顧者共用相同介面；成員與資料管理入口僅向管理者顯示。</p>}</section>;
 }
 const roleLabel=(role:SpaceMember["role"])=>role==="admin"?"管理者":role==="caregiver"?"照顧者":"唯讀成員（既有）";
-export function JoinSpaceDialog({ service,onClose,onAccepted }: {service:CareAppService;onClose:()=>void;onAccepted:()=>void}) {
+export function JoinSpacePage({ service,onClose,onAccepted }: {service:CareAppService;onClose:()=>void;onAccepted:()=>void}) {
   const [rows,setRows]=useState<SpaceMember[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[saving,setSaving]=useState(false),[notice,setNotice]=useState("");
   useEffect(()=>{let cancelled=false;void (service.invitations?service.invitations():Promise.resolve([])).then(data=>{if(!cancelled)setRows(data);}).catch(err=>{if(!cancelled)setError(err instanceof Error?err.message:"無法讀取邀請。");}).finally(()=>{if(!cancelled)setLoading(false);});return()=>{cancelled=true;};},[service]);
-  return <CareDialog title="加入空間" closeLabel="關閉加入空間" busy={saving} onClose={onClose}><p>僅可接受目前登入帳號收到的邀請，不支援輸入他人的空間 ID 直接取得權限。接受照顧者邀請後，仍須由管理者指派照護對象。</p>{loading?<p role="status">讀取邀請中…</p>:!rows.length?<p>目前沒有待接受的邀請。</p>:<ul className="anx-record-list">{rows.map(row=><li className="anx-panel" key={row.id}><p className="anx-member-id">照護家庭：{row.family_id}</p><p>受邀角色：{roleLabel(row.role)}</p>{([true,false] as const).map(accept=><button type="button" key={String(accept)} className="care-text-button" disabled={saving} onClick={async()=>{if(!service.respondInvitation)return;setSaving(true);setError("");try{await service.respondInvitation(row.id,accept);setRows(old=>old.filter(m=>m.id!==row.id));setNotice(accept?"已接受邀請；照顧者仍需管理者授權指定對象後，才會出現在照護清單。":"已婉拒邀請。");if(accept)onAccepted();}catch(err){setError(err instanceof Error?err.message:"無法回覆邀請。");}finally{setSaving(false);}}}>{accept?"接受邀請":"婉拒"}</button>)}</li>)}</ul>}{notice&&<p role="status" className="care-notice">{notice}</p>}{error&&<p role="alert">{error}</p>}</CareDialog>;
+  return <section className="space-setup space-invitations" aria-labelledby="anx-spaces-title">
+    <p className="care-muted">這裡會顯示家人傳給此帳號的邀請。</p>
+    {loading?<p role="status">讀取邀請中…</p>:!rows.length?(!error && !notice && <p>目前沒有待接受的邀請。</p>):<ul className="anx-record-list">{rows.map(row=><li className="anx-panel" key={row.id}><p className="anx-member-id">照護家庭：{row.family_id}</p><p>受邀角色：{roleLabel(row.role)}</p>{([true,false] as const).map(accept=><button type="button" key={String(accept)} className="care-text-button" disabled={saving} onClick={async()=>{if(!service.respondInvitation)return;setSaving(true);setError("");try{await service.respondInvitation(row.id,accept);setRows(old=>old.filter(m=>m.id!==row.id));setNotice(accept?"已接受邀請；照顧者仍需管理者授權指定對象後，才會出現在照護清單。":"已婉拒邀請。");if(accept)onAccepted();}catch(err){setError(err instanceof Error?err.message:"無法回覆邀請。");}finally{setSaving(false);}}}>{accept?"接受邀請":"婉拒"}</button>)}</li>)}</ul>}{notice&&<p role="status" className="care-notice">{notice}</p>}{error&&<p role="alert">{error}</p>}
+    <SpaceBackButton disabled={saving} onClick={onClose}/>
+  </section>;
 }
 export function MemberManagement({ service, profile, context, onChanged }: {service:CareAppService;profile:string;context:SpaceContext|null;onChanged:()=>void}) {
   const [rows,setRows]=useState<SpaceMember[]>([]),[status,setStatus]=useState("loading"),[error,setError]=useState(""),[notice,setNotice]=useState(""),[reload,setReload]=useState(0),[saving,setSaving]=useState(false),[invite,setInvite]=useState(false),[selectedRoles,setSelectedRoles]=useState<Record<string,"admin"|"caregiver">>({});

@@ -13,7 +13,7 @@ const original = "  夜間起床需要攙扶\n外出需要輪椅\n聽力較弱�
 test("care instructions preserve original whitespace and line breaks in creation and editing", () => {
   const fields = new FormData(); fields.set("name", "測試"); fields.set("care_notes", original);
   assert.equal(basicProfileFromForm(fields).care_notes, original);
-  const payload = creationPayload({ ...emptyCreationDraft, name: "測試", care_notes: original, medication_allergy_confirmed: true, mobility_status: "wheelchair" });
+  const payload = creationPayload({ ...emptyCreationDraft, name: "測試", care_notes: original, medication_allergy_status: "unknown", medication_allergy_confirmed: true, mobility_status: "wheelchair" });
   assert.equal(payload.care_notes, original);
   assert.equal("mobility_status" in payload, false);
 });

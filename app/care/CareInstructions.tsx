@@ -6,8 +6,7 @@ import { CareCard } from "./components";
 export function CareInstructionsField({ value, defaultValue, onChange }: { value?: string; defaultValue?: string; onChange?: (value: string) => void }) {
   const id = useId();
   return <div className="care-field"><label htmlFor={id}>特別照護注意事項 <small>（選填）</small></label>
-    <small id={`${id}-description`} className="care-muted">記錄照護時需要特別留意的事情，讓家人與照護者更容易了解照護對象的需求。</small>
-    <textarea id={id} name="care_notes" value={value} defaultValue={defaultValue} onChange={onChange ? e => onChange(e.target.value) : undefined} aria-describedby={`${id}-description`} maxLength={2000} rows={4} placeholder="例如：夜間起床需要攙扶、外出需要輪椅、聽力較弱、喝水容易嗆到、需要提醒喝水……" />
+    <textarea id={id} name="care_notes" value={value} defaultValue={defaultValue} onChange={onChange ? e => onChange(e.target.value) : undefined} maxLength={2000} rows={4} placeholder="例如：夜間起床需要攙扶、外出需要輪椅、聽力較弱、喝水容易嗆到、需要提醒喝水……" />
   </div>;
 }
 

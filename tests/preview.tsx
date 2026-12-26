@@ -1,11 +1,12 @@
 // Local UI fixture only. This file is not an application entry point or a production login bypass.
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CareWorkspace } from "../app/care/CareWorkspace";
 import { emptyProfile } from "../app/care/profiles";
 import { arrangementOccursOn, type CareArrangement } from "../app/care/arrangements";
 import { reviewFixture } from "./review-fixture";
+import { clearPreviewPhotos } from "../app/care/SpacePortrait";
 import { CareLoginScreen } from "../app/care/CareLoginScreen";
 import "@fontsource-variable/inter";
 import "../app/globals.css";
@@ -93,25 +94,57 @@ function Preview() {
   const [largeText, setLargeText] = useState(false);
   const [fail, setFail] = useState(false);
   const [failReads, setFailReads] = useState(false);
-  const [hasEnteredPreview, setHasEnteredPreview] = useState(false);
+  const [hasEnteredPreview, setHasEnteredPreview] = useState(() =>
+    new URLSearchParams(location.search).get("demo") === "login" ? false :
+    localStorage.getItem(storageKey + "-entered") === "1" || publicReview && location.hostname === "127.0.0.1" && new URLSearchParams(location.search).get("demo") === "spaces"
+  );
+  const loginBrandTop=useRef<number | undefined>(undefined);
+  const [loginFade,setLoginFade]=useState<"out"|"in"|null>(null);
+  useLayoutEffect(()=>{
+    if (loginFade!=="in" || loginBrandTop.current===undefined) return;
+    const brand=document.querySelector('[data-screen="spaces"] .entry-brand');
+    if (!brand || !brand.animate) return;
+    const offset=loginBrandTop.current-brand.getBoundingClientRect().top;
+    brand.animate([{transform:`translateY(${offset}px)`},{transform:"translateY(0)"}],
+      {duration:380,easing:"cubic-bezier(.4,0,.2,1)"});
+  },[loginFade]);
+  useEffect(()=>{
+    if (!loginFade) return;
+    const finish=()=>{
+      if (loginFade==="out") {
+        loginBrandTop.current=document.querySelector(".mist-login .entry-brand")?.getBoundingClientRect().top;
+        setHasEnteredPreview(true);
+        setLoginFade("in");
+      } else setLoginFade(null);
+    };
+    const onEnd=(event:AnimationEvent)=>{
+      const target=event.target;
+      if (target instanceof Element && event.animationName==="space-"+loginFade &&
+          target.matches(loginFade==="out"?".entry-content":".anx-workspaces-heading")) finish();
+    };
+    document.addEventListener("animationend",onEnd);
+    const timer=window.setTimeout(finish,800);
+    return ()=>{
+      document.removeEventListener("animationend",onEnd);
+      window.clearTimeout(timer);
+    };
+  },[loginFade]);
+  function enterPreview() {
+    localStorage.setItem(storageKey + "-entered","1");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setHasEnteredPreview(true);
+    else setLoginFade("out");
+  }
   return <>
     <PwaSupport nativePreview={nativePreview}/>
-    <div className="anx-preview-chrome"><p className="care-preview-banner"><span className="anx-preview-demo" aria-hidden="true">DEMO</span>{nativePreview ? "手機 App 測試版 · 僅使用合成資料，無真實登入或雲端連線。請勿輸入真實個資。" : publicReview ? "開發預覽 · 全部為合成資料，不連正式資料庫或 AI。請勿輸入真實個資。" : "本機介面驗收 · 使用測試資料，未連接正式帳號"}{publicReview && !nativePreview && <> <a href="/review.html">Classic 圖文說明頁</a></>}</p>
-    {hasEnteredPreview&&<details className="anx-preview-tools"><summary>預覽測試工具</summary>
+    <div className="anx-preview-chrome" data-login-fade={loginFade}><p className="care-preview-banner"><span className="anx-preview-demo" aria-hidden="true">DEMO</span>{nativePreview ? "手機 App 測試版 · 僅使用合成資料，無真實登入或雲端連線。請勿輸入真實個資。" : publicReview ? "開發預覽 · 全部為合成資料，不連正式資料庫或 AI。請勿輸入真實個資。" : "本機介面驗收 · 使用測試資料，未連接正式帳號"}{publicReview && !nativePreview && <> <a href="/review.html">Classic 圖文說明頁</a></>}</p>
+    <details className="anx-preview-tools" style={hasEnteredPreview?undefined:{visibility:"hidden"}}><summary>預覽測試工具</summary>
     <label><input type="checkbox" checked={fail} onChange={e => { failWrites = e.target.checked; setFail(e.target.checked); }} /> 測試：模擬儲存失敗</label>
     <label><input type="checkbox" checked={failReads} onChange={e => { failScheduleReads = e.target.checked; setFailReads(e.target.checked); }} /> 測試：模擬照護安排讀取失敗</label>
-    <button type="button" className="care-text-button" onClick={() => { localStorage.removeItem(storageKey); window.location.reload(); }}>{nativePreview ? "重設此裝置的合成測試資料" : publicReview ? "重設合成示範資料（僅此瀏覽器）" : "清除本機測試資料"}</button>
-    </details>}</div>
-    {!hasEnteredPreview ? <CareLoginScreen preview points={["登入介面預覽", "不會寄送 Email", "不連正式帳號"]}>
-      <div className="login-form" aria-label="登入表單示意，未啟用真實登入">
-        <label htmlFor="preview-login-email">Email</label><input id="preview-login-email" type="email" placeholder="name@example.com" disabled />
-        <button type="button" disabled>寄送登入連結（預覽未啟用）<span aria-hidden="true">→</span></button>
-      </div>
-      <p className="auth-preview-notice">{nativePreview?"手機 App 測試版。可離線操作合成資料，不連正式帳號、資料庫或 AI；請勿輸入真實健康資料。":"這是純測試預覽，不提供真實登入、不蒐集 Email。正式網站仍使用原本的 Email 登入連結。"}</p>
-      <button type="button" className="care-button auth-preview-enter" onClick={() => setHasEnteredPreview(true)}>體驗登入後流程（測試）</button>
-    </CareLoginScreen> : <>
+    <button type="button" className="care-text-button" onClick={() => { clearPreviewPhotos(fixtureUser); localStorage.removeItem(storageKey + "-entered"); localStorage.removeItem(storageKey); window.location.reload(); }}>{nativePreview ? "重設此裝置的合成測試資料" : publicReview ? "重設合成示範資料（僅此瀏覽器）" : "清除本機測試資料"}</button>
+    </details></div>
+    {!hasEnteredPreview ? <CareLoginScreen preview enter={enterPreview}/> : <>
     <CareWorkspace supabase={fixture} userId={fixtureUser} appService={demoService} nativePreview={nativePreview} demoSpaces={publicReview ? demoSpaces(fixtureUser) : []} email="本機測試帳號" locale={locale} largeText={largeText} busy={false} controls={
-      <div className="accessibility-tools"><label className="language-select"><span>語言</span><select aria-label="選擇語言" value={locale} onChange={e => setLocale(e.target.value as typeof locale)}><option value="zh">華語</option><option value="nan">台語</option><option value="hak">客語</option></select></label><button type="button" className="size-button" aria-pressed={largeText} onClick={() => setLargeText(v => !v)}>大字</button><button type="button" className="care-text-button" onClick={() => { failWrites = false; failScheduleReads = false; setFail(false); setFailReads(false); setHasEnteredPreview(false); }}>返回登入預覽</button></div>
+      <div className="accessibility-tools"><label className="language-select"><span>語言</span><select aria-label="選擇語言" value={locale} onChange={e => setLocale(e.target.value as typeof locale)}><option value="zh">華語</option><option value="nan">台語</option><option value="hak">客語</option></select></label><button type="button" className="size-button" aria-pressed={largeText} onClick={() => setLargeText(v => !v)}>大字</button><button type="button" className="care-text-button" onClick={() => { failWrites = false; failScheduleReads = false; setFail(false); setFailReads(false); localStorage.removeItem(storageKey + "-entered"); setHasEnteredPreview(false); }}>返回登入預覽</button></div>
     }><section id="prepare" className="care-card"><h2>看診前 · 測試定位</h2>{publicReview && <p>此獨立預覽不包含正式看診助手的操作功能。</p>}</section><section id="visit" className="care-card"><h2>看診中 · 測試定位</h2>{publicReview && <p>錄音與 AI 摘要沒有啟用，不會要求麥克風權限或傳送音訊。</p>}</section><section id="documents" className="care-card"><h2>看診資料 · 測試定位</h2>{publicReview && <p>不提供醫療文件上傳，不會連接正式 Storage 或辨識服務。</p>}</section></CareWorkspace>
     </>}
   </>;

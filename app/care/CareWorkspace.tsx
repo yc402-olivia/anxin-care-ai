@@ -17,7 +17,9 @@ import { WorkspaceSearch } from "./WorkspaceSearch";
 import { ElderProfileCard, ElderProfileManager, ProfileCompletionCard } from "./ProfileManagement";
 import { ElderCreationWizard } from "./ElderCreationWizard";
 import type { AccountContact, ProfileCreationInput } from "./creation";
-import { CareSpaceHeader, CareSpaceSelection } from "./CareSpaceSelection";
+import { PortraitSettings, saveSpacePhoto } from "./SpacePortrait";
+import { EntryBrand } from "./CareLoginScreen";
+import { CareSpaceHeader, SpaceActions, CareSpaceSelection } from "./CareSpaceSelection";
 import { activeCareSpaces, resolveCareView, selectedCareSpace } from "./careSpaces";
 import { AppIcon, AppLogo, AppNavigation, RoleBadge } from "./AppDesign";
 import { presentationRole, type DemoSpace } from "./designModel";
@@ -26,7 +28,7 @@ import { CareRecordsPage } from "./CareRecordsPage";
 import { HealthDataPage } from "./HealthDataPage";
 import { VoiceRecordPage } from "./VoiceRecordPage";
 import type { VoiceDraft } from "./VoiceDraftReview";
-import { JoinSpaceDialog, MemberManagement } from "./SpaceSettingsPage";
+import { JoinSpacePage, MemberManagement } from "./SpaceSettingsPage";
 import { taipeiDay, type Metric, type RecordGroup, type SpaceContext } from "./part2Model";
 import { CareOverview } from "./CareOverview";
 import { AccountNavigation, DesktopNavigation } from "./DesktopNavigation";
@@ -71,7 +73,7 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
   const [completionSaving, setCompletionSaving] = useState(false);
   const [completionError, setCompletionError] = useState("");
   const [focusNotes, setFocusNotes] = useState(false);
-  const [infoDialog, setInfoDialog] = useState<"join" | "notifications" | "help" | "more" | null>(null);
+  const [infoDialog, setInfoDialog] = useState<"notifications" | "help" | "more" | null>(null);
   const [searchOpen,setSearchOpen]=useState(false);
   const [verifiedIds,setVerifiedIds]=useState<string[]>([]),[contexts,setContexts]=useState<Record<string,SpaceContext>>({}),[context,setContext]=useState<SpaceContext|null>(null),[contextError,setContextError]=useState(""),[permissionReload,setPermissionReload]=useState(0),[healthMetric,setHealthMetric]=useState<Metric>("blood_pressure");
   const [verifiedUser,setVerifiedUser]=useState<string|null>(null);
@@ -150,14 +152,66 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
   }
   const [routeError,setRouteError]=useState("");
   const appliedHash=useRef("");
+  type SpacePage = "list" | "options" | "create" | "care" | "join";
+  const [spacePage,setSpacePage]=useState<SpacePage>("list");
+  const addingSpace=spacePage!=="list";
+  const creating=spacePage==="create" || spacePage==="care";
+  const [keepDraft,setKeepDraft]=useState(false);
+  const [spaceFade,setSpaceFade]=useState<"out"|"in"|null>(null);
   const spaceHeading=useRef<HTMLHeadingElement>(null);
   const focusSpaceHeading=useRef(false);
+  const nextPage=useRef<SpacePage>("list");
+  function showSpacePage(page:SpacePage) {
+    focusSpaceHeading.current=true;
+    setSpacePage(page);
+    if(page==="create") setKeepDraft(true);
+    if(page==="list") setKeepDraft(false);
+    setFormError("");
+    window.scrollTo(0,0);
+  }
+  function switchPage(page:SpacePage) {
+    if(spaceFade==="out" || saving || busy) return;
+    const hash=page==="list"?"#/spaces":"#/spaces?setup="+page;
+    if (!location.hash) window.history.replaceState(null,"","#/spaces");
+    window.history.pushState(null,"",hash);
+    appliedHash.current=hash;
+    nextPage.current=page;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      showSpacePage(page);
+      setSpaceFade(null);
+    } else setSpaceFade("out");
+  }
+  function toggleSpaceOptions(){switchPage(addingSpace?"list":"options");}
+  useEffect(()=>{
+    if (!spaceFade || tab!=="spaces") return;
+    const heading=spaceHeading.current;
+    if (!heading) return;
+    const finish=()=>{
+      if (spaceFade==="out") {
+        showSpacePage(nextPage.current);
+        setSpaceFade("in");
+      } else {
+        setSpaceFade(null);
+      }
+    };
+    const panel=heading.closest(".anx-workspaces-heading");
+    const onEnd=(event:Event)=>{
+      if(event.target===panel && (event as AnimationEvent).animationName==="space-"+spaceFade) finish();
+    };
+    panel?.addEventListener("animationend",onEnd);
+    // Keep navigation usable if the system suppresses animations mid-transition.
+    const timer=window.setTimeout(finish,800);
+    return ()=>{
+      window.clearTimeout(timer);
+      panel?.removeEventListener("animationend",onEnd);
+    };
+  },[spaceFade,tab]);
   useLayoutEffect(()=>{
     if(tab==="spaces"&&focusSpaceHeading.current){
       focusSpaceHeading.current=false;
       spaceHeading.current?.focus({preventScroll:true});
     }
-  },[tab]);
+  },[tab,spacePage]);
   useEffect(()=>{
     if(state!=="ready"||verifiedUser!==userId)return;
     function applyHash(event?:HashChangeEvent){
@@ -166,6 +220,12 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
       appliedHash.current=hash;
       const route=readCareRoute(hash);
       if(!route)return;
+      const setup=route.view==="spaces" && new URLSearchParams(hash.split("?")[1]).get("setup");
+      setSpaceFade(null);
+      if(setup==="care" && keepDraft) showSpacePage("care");
+      else if(setup==="create" || setup==="care") showSpacePage("create");
+      else if(setup==="join" || setup==="options") showSpacePage(setup);
+      else {setSpacePage("list");setKeepDraft(false);}
       const scope=route.space&&selectedCareSpace(profiles,userId,route.space,verifiedIds);
       setSearchOpen(false);setInfoDialog(null);setNotice("");setRouteError("");
       if(route.space&&!scope){
@@ -182,9 +242,10 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
     applyHash();
     window.addEventListener("hashchange",applyHash);
     return()=>window.removeEventListener("hashchange",applyHash);
-  },[state,userId,verifiedUser,profiles,verifiedIds]);
+  },[state,userId,verifiedUser,profiles,verifiedIds,keepDraft]);
   const navigate = (next: Tab, space = selected?.id) => {
     if (busy) return;
+    setSpaceFade(null);setSpacePage("list");setKeepDraft(false);
     if(next==="spaces")setSelectedId("");
     else if(space)setSelectedId(space);
     const route={view:next,space:next==="spaces"?undefined:space};
@@ -230,8 +291,8 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
     window.requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth" }));
   };
 
-  async function saveProfile(input: ProfileCreationInput) {
-    if (!supabase || !userId || !editor || saving || createInFlight.current) return;
+  async function saveProfile(input: ProfileCreationInput, photo?:string) {
+    if (!supabase || !userId || (!editor && !creating) || saving || createInFlight.current) return;
     createInFlight.current = true;
     setSaving(true);
     setFormError("");
@@ -241,13 +302,20 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
         setFormError("新增流程尚待資料庫設定，內容仍保留；請先套用新增照護對象流程的資料庫更新，再重試。");
         return;
       }
+      if (result.error?.code==="23514" && result.error.message.includes("creator_relationship")) {
+        setFormError("此版本的資料庫尚未開放自訂關係。請先將「與照護對象的關係」留白，其餘資料會保留。");
+        return;
+      }
       if (result.error || !result.data) throw new Error("SAVE_FAILED");
       const profile = result.data as ElderlyProfile;
       setProfiles(current => [...current, profile]);
       setSelectedId(profile.id);
       setEditor(null);
       navigate("home",profile.id);
-      setNotice("已成功建立照護對象檔案！");
+      try {
+        if(photo) saveSpacePhoto(userId,profile.id,photo);
+        setNotice("已成功建立照護對象檔案！");
+      } catch {setNotice("空間已建立，頭像未能儲存，請至設定重新上傳。");}
     } catch { setFormError("資料沒有儲存成功，填寫內容仍保留，請稍後再試。"); }
     finally { createInFlight.current = false; setSaving(false); }
   }
@@ -313,15 +381,18 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
           <ThemeToggle/>
           <button type="button" className="anx-icon-button" aria-label="通知" onClick={()=>setInfoDialog("notifications")}><AppIcon name="bell"/></button>
         </div>
-        {tab === "spaces" ? <button type="button" className="anx-brand-button" aria-label="AnxinCare，返回主頁" disabled={busy} onClick={returnToMainPage}><AppLogo /></button> : <>
+        {tab !== "spaces" && <>
           <button type="button" className="anx-icon-button anx-mobile-back" aria-label={returnLabel} disabled={busy} onClick={() => navigate(tab==="home"||!selected?"spaces":tab==="security"?"settings":tab==="profile"?"members":"home")}><AppIcon name="back" /></button>
           <div className="anx-header-title anx-context-title">{tab==="home"?<h1>照護總覽</h1>:<span>{pageTitle}</span>}{tab==="home"?<RoleBadge role={selectedRole} />:selected&&<small>{selected.name}</small>}</div>
         </>}
         <div className="anx-mobile-header-tools">{inSpace&&(tab==="home"?<button type="button" className="anx-icon-button" aria-label="搜尋紀錄、用藥或行程" title="搜尋紀錄、用藥或行程" disabled={!permission||busy} onClick={()=>setSearchOpen(true)}><Search size={21} aria-hidden="true"/></button>:<button type="button" className="anx-icon-button" aria-label="切換照護空間" title="切換照護空間" disabled={busy} onClick={openSpaceChooser}><AppIcon name="workspace"/></button>)}<ThemeToggle/><button type="button" className="anx-icon-button" aria-label="通知" onClick={() => setInfoDialog("notifications")}><AppIcon name="bell" /></button></div>
       </header>
 
-      {tab !== "assistant" && <div id="care-content" className="care-content" data-view={tab}>
-        {tab === "spaces" && <CareSpaceHeader count={state==="ready"?active.length:undefined} headingRef={spaceHeading} disabled={busy||state!=="ready"} onCreate={()=>openEditor("new")} onJoin={()=>setInfoDialog("join")} />}
+      {tab !== "assistant" && <div id="care-content" className="care-content" data-view={tab} data-space-fade={tab==="spaces"?spaceFade:undefined}>
+        {tab === "spaces" && (addingSpace ? <EntryBrand/> : (
+          <button type="button" className="anx-brand-button" aria-label="AnxinCare，返回主頁" disabled={busy} onClick={returnToMainPage}><EntryBrand/></button>
+        ))}
+        {tab === "spaces" && <CareSpaceHeader prompt={spacePage==="join"?"加入已有空間":spacePage==="create"?"想照護哪位家人？":spacePage==="care"?"有哪些照護事項需要留意？":undefined} adding={addingSpace} count={state==="ready"?active.length:undefined} headingRef={spaceHeading} />}
         {tab !== "home" && tab !== "spaces" && <div className="care-page-heading"><div><p className="anx-kicker">{selected?`照護空間 / ${selected.name}`:"AnxinCare 工作台"}</p><h1>{pageTitle}</h1>{tab === "profiles" && <p>{t.profilesIntro}</p>}{tab === "profile" && <p>依需要補充，所有內容都可之後再修改。</p>}</div>
           {tab === "profiles" && <button type="button" className="care-button" disabled={state !== "ready"} onClick={() => openEditor("new")}>＋ {t.addProfile}</button>}
         </div>}
@@ -332,7 +403,13 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
         {tab !== "settings" && state === "loading" && <p className="care-notice" role="status">{t.loading}</p>}
         {tab !== "settings" && (state === "setup" || state === "error") && <div className="care-notice care-notice-error" role="alert"><p>{state === "setup" ? t.setupRequired : t.loadFailed}</p><button type="button" className="care-button care-button-secondary" onClick={() => setReload(n => n + 1)}>{t.retry}</button>{inSpace&&<button type="button" className="care-button" onClick={() => openAssistant()}>{t.startVisit}</button>}</div>}
 
-        {tab === "spaces" && state === "ready" && <CareSpaceSelection profiles={active} t={t} userId={userId} demoSpaces={demoSpaces} contexts={contexts} disabled={busy} onEnter={profile => { if (!busy) { setCompletionError(""); navigate("home",profile.id); } }} />}
+        {tab === "spaces" && state === "ready" && !addingSpace && <CareSpaceSelection profiles={active} t={t} userId={userId} demoSpaces={demoSpaces} contexts={contexts} disabled={busy} onEnter={profile => { if (!busy) { setCompletionError(""); navigate("home",profile.id); } }} />}
+        {tab === "spaces" && (spacePage==="list" || spacePage==="options") && <SpaceActions adding={addingSpace} onToggle={toggleSpaceOptions} disabled={busy||state!=="ready"} onCreate={()=>switchPage("create")} onJoin={()=>switchPage("join")} />}
+        {tab==="spaces" && keepDraft && <div className="space-setup" hidden={!creating}>
+          <ElderCreationWizard account={accountContact} saving={saving} error={formError} onSave={saveProfile}
+            page={spacePage==="care"?2:1} onBack={()=>switchPage(spacePage==="care"?"create":"options")} onNext={()=>switchPage("care")}/>
+        </div>}
+        {tab==="spaces" && spacePage==="join" && <JoinSpacePage service={service} onClose={()=>switchPage("options")} onAccepted={()=>setReload(x=>x+1)}/>}
 
         {tab === "home" && <>
           {state === "ready" && !active.length && <CareEmpty title={t.noProfiles}><button type="button" className="care-button" onClick={() => openEditor("new")}>＋ {t.addProfile}</button></CareEmpty>}
@@ -379,11 +456,11 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
 
         {tab === "profile" && state === "ready" && selected && canManage && <ElderProfileManager key={selected.id} profile={selected} supabase={supabase} userId={userId} focusNotes={focusNotes} onBack={() => navigate("members")} onSaved={saved => { setProfiles(current => current.map(p => p.id === saved.id ? saved : p)); navigate("members"); setNotice(t.saved); }} />}
 
-        {tab === "settings" && <><AppearanceSettings/><div className="care-settings-grid" id="anx-account-settings"><CareCard title={t.account}><p className="care-note-text">{email}</p><p className="care-muted">{t.settingsIntro}</p><div className="care-settings-controls">{controls}</div></CareCard><CareCard title={t.privacy}><p>{t.privacyText}</p>{selected&&<a href={careHref({view:"security",space:selected.id})}>查看資料與安全說明</a>}</CareCard></div>{nativePreview?<CareCard title="App 測試版"><p>僅儲存此裝置的合成測試資料。正式登入與雲端同步尚未接通。</p></CareCard>:<InstallGuide/>}</>}
+        {tab === "settings" && <>{userId&&<PortraitSettings account={userId} profiles={selected?[selected]:active} demos={demoSpaces}/>}<AppearanceSettings/><div className="care-settings-grid" id="anx-account-settings"><CareCard title={t.account}><p className="care-note-text">{email}</p><p className="care-muted">{t.settingsIntro}</p><div className="care-settings-controls">{controls}</div></CareCard><CareCard title={t.privacy}><p>{t.privacyText}</p>{selected&&<a href={careHref({view:"security",space:selected.id})}>查看資料與安全說明</a>}</CareCard></div>{nativePreview?<CareCard title="App 測試版"><p>僅儲存此裝置的合成測試資料。正式登入與雲端同步尚未接通。</p></CareCard>:<InstallGuide/>}</>}
       </div>}
 
       <div hidden={tab !== "assistant"} className="care-assistant"><header className="anx-assistant-heading"><p className="anx-kicker">看診工具</p><h1>看診助手</h1></header>{children}</div>
-      {inSpace?<AppNavigation current={navCurrent} disabled={busy} moreOpen={infoDialog==="more"} onNavigate={navigatePrimary} />:<AccountNavigation current={tab} busy={busy} onNavigate={openDesktopTab}/>}
+      {inSpace?<AppNavigation current={navCurrent} disabled={busy} moreOpen={infoDialog==="more"} onNavigate={navigatePrimary} />:addingSpace?null:<AccountNavigation current={tab} busy={busy} onNavigate={openDesktopTab}/>}
       {searchOpen&&selected&&permission&&<WorkspaceSearch key={selected.id} service={service} profile={selected.id} name={selected.name} onClose={()=>setSearchOpen(false)} onSchedule={item=>{window.location.hash=careHref({view:scheduleOwner(item.rule.schedule_type),space:selected.id,date:item.day,item:item.schedule_id});}} onRecords={(group,id,day)=>{window.location.hash=careHref({view:"records",space:selected.id,group,date:day,item:id});}}/>}
       {infoDialog==="more"&&<CareDialog title="更多功能" closeLabel="關閉更多功能" className="anx-more-sheet" onClose={()=>setInfoDialog(null)}><div className="anx-more-links">
         {selected&&<><button type="button" onClick={()=>navigate("medication")}><AppIcon name="pill"/>用藥管理<AppIcon name="arrow"/></button><button type="button" onClick={()=>navigate("health")}><AppIcon name="chart"/>健康紀錄<AppIcon name="arrow"/></button><button type="button" onClick={()=>navigate("calendar")}><AppIcon name="calendar"/>行事曆<AppIcon name="arrow"/></button>{canManage&&<button type="button" onClick={()=>navigate("members")}><AppIcon name="users"/>家庭成員<AppIcon name="arrow"/></button>}</>}
@@ -391,7 +468,6 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
         <button type="button" onClick={()=>navigate("spaces")}><AppIcon name="users"/>我的照護空間<AppIcon name="arrow"/></button>
       </div></CareDialog>}
       {infoDialog==="help"&&<CareDialog title="AnxinCare 使用說明" closeLabel="關閉說明" onClose={()=>setInfoDialog(null)}><p>先選擇照護對象，再查看當日照護、健康量測或回診安排。顯示的數據及回報均依所選照護空間。</p><p>可由「設定 → 外觀」切換淺色與深色模式。</p></CareDialog>}
-      {infoDialog==="join"&&<JoinSpaceDialog service={service} onClose={()=>setInfoDialog(null)} onAccepted={()=>setReload(x=>x+1)} />}
       {infoDialog==="notifications"&&<CareDialog title="通知" closeLabel="關閉" onClose={()=>setInfoDialog(null)}><p>目前沒有已連接的通知服務。推播與寄信尚未接通；日常安排可在選定照護對象後，到「照護安排」查看。</p><button type="button" className="care-button" onClick={()=>setInfoDialog(null)}>我知道了</button></CareDialog>}
 
       {quickOpen && <CareDialog title={t.quickTitle} closeLabel={t.close} onClose={() => setQuickOpen(false)}><QuickActions t={t} onOpen={openAssistant} />{state === "ready" && <button type="button" className="care-button care-quick-profile" onClick={() => { setQuickOpen(false); openEditor("new"); }}>＋ {t.addProfile}</button>}</CareDialog>}

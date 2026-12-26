@@ -7,7 +7,7 @@ import type { CareText } from "./copy";
 import { basicProfileFromForm, calendarDate, detailsReady, relationshipOptions, validateBasicProfile, validateProfileDetails, type BasicProfileInput, type CareTeamMember, type ElderlyProfile, type ProfileDetailsInput } from "./profiles";
 import { CareInstructionsField } from "./CareInstructions";
 import { ChronicConditionSelector, MedicationAllergySelector } from "./CareInfoFields";
-import { elderRelationshipOptions, validateMedicationAllergies } from "./creation";
+import { relationshipLabel, relationshipValue, validRelationship, validateMedicationAllergies } from "./creation";
 
 function TextField({ name, label, value = "", area = false, required = false, max = 120, type = "text" }: {
   name: string; label: string; value?: string; area?: boolean; required?: boolean; max?: number; type?: string;
@@ -146,17 +146,21 @@ export function ElderProfileManager({ profile, supabase, userId, onSaved, onBack
     if (wizardReady) {
       const relationship = text("creator_relationship");
       const allergyProblem = validateMedicationAllergies(drugStatus, drugs);
-      if (relationship && !Object.hasOwn(elderRelationshipOptions, relationship)) { setError("請選擇與照護對象的關係。"); return; }
+      if (!validRelationship(relationshipValue(relationship))) { setError("關係請填寫 40 字以內。"); return; }
       if (allergyProblem || (drugStatus === "known" && pendingDrug.trim())) { setError(allergyProblem || "請先加入或清除尚未加入的藥物名稱。"); return; }
     }
     if (ready && teamStatus === "ready" && detail.primary_caregiver_member_id && !members.some(m => m.id === detail.primary_caregiver_member_id)) { setError("請從這位照護對象的照護團隊選擇主要照護者。"); return; }
     setSaving(true); setError("");
     try {
       const payload: Partial<ProfileDetailsInput & ElderlyProfile> = ready ? { ...detail } : basic;
-      if (wizardReady) Object.assign(payload, { creator_relationship: text("creator_relationship") || null, medication_allergy_status: drugStatus, medication_allergies: drugs, medication_allergy_confirmed: drugConfirmed });
+      if (wizardReady) Object.assign(payload, { creator_relationship: relationshipValue(text("creator_relationship").trim()) || null, medication_allergy_status: drugStatus, medication_allergies: drugs, medication_allergy_confirmed: drugConfirmed });
       if (teamStatus !== "ready") delete payload.primary_caregiver_member_id;
       // RLS checks the current family administrator, not just the legacy original owner.
       const result = await supabase.from("elderly_profiles").update(payload).eq("id", profile.id).select().single();
+      if (result.error?.code==="23514" && result.error.message.includes("creator_relationship")) {
+        setError("此版本的資料庫尚未開放自訂關係。請先將「與照護對象的關係」留白，其餘資料會保留。");
+        return;
+      }
       if (result.error || !result.data) throw new Error("SAVE_FAILED");
       onSaved(result.data as ElderlyProfile);
     } catch { setError("資料沒有儲存成功，填寫內容仍保留，請稍後再試。"); }
@@ -178,7 +182,7 @@ export function ElderProfileManager({ profile, supabase, userId, onSaved, onBack
 
   return <div ref={container} className="care-profile-management">
     {!ready && <p role="status" className="care-notice">進階照護資料尚待資料庫設定；目前可編輯基本資料，既有健康與聯絡資料不會被清除。</p>}
-    <ElderProfileForm initial={profile} managing onSave={save} onCancel={onBack} saving={saving || memberSaving} error={error} basicExtras={wizardReady && <label className="care-field"><span>與照護對象的關係 <small>（選填）</small></span><select name="creator_relationship" defaultValue={profile.creator_relationship || ""}><option value="">尚未填寫</option>{Object.entries(elderRelationshipOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}>
+    <ElderProfileForm initial={profile} managing onSave={save} onCancel={onBack} saving={saving || memberSaving} error={error} basicExtras={wizardReady && <label className="care-field"><span>與照護對象的關係 <small>（選填）</small></span><input name="creator_relationship" maxLength={40} placeholder="例如：女兒" defaultValue={relationshipLabel(profile.creator_relationship)}/></label>}>
       {wizardReady && <CareCard title="藥物過敏"><MedicationAllergySelector status={drugStatus} entries={drugs} confirmed={drugConfirmed} onConfirm={setDrugConfirmed} onStatus={value => { setDrugStatus(value); setDrugConfirmed(false); }} onEntries={value => { setDrugs(value); setDrugConfirmed(false); }} onPending={setPendingDrug} /><p className="care-muted">與原有一般過敏備註分開記錄，不會覆寫舊資料。</p></CareCard>}
       {ready && <><HealthBackgroundSection profile={profile} conditions={conditions} onConditions={setConditions} onPending={setPendingCondition} /><EmergencyContactSection profile={profile} /><CareTeamSection profile={profile} members={members} status={teamStatus} onRetry={() => { setTeamStatus("loading"); setReload(n => n + 1); }} onAdd={() => { setMemberError(""); setMemberEditor("new"); }} onEdit={m => { setMemberError(""); setMemberEditor(m); }} /></>}
       {!ready && <CareCard title="原有照護資料"><dl className="care-information">{[["主要照護者", profile.primary_caregiver], ["醫療備註", profile.medical_conditions], ["過敏", profile.allergies], ["行動協助", profile.mobility_notes], ["飲食", profile.dietary_notes], ["緊急聯絡人", profile.emergency_name], ["電話", profile.emergency_phone]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "尚未填寫"}</dd></div>)}</dl></CareCard>}

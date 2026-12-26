@@ -169,10 +169,10 @@ const copy = {
     shareReminder: "提醒：內容僅供整理，請以醫療院所正式醫囑為準。",
     shareTitle: "這次看診重點",
     loadingLogin: "正在確認登入狀態…",
-    authEyebrow: "醫生交代，清楚記得",
-    authTitle: "使用 Gmail 登入",
-    authIntro: "輸入 Email，我們會寄一封安全登入連結給你。不需要另外設定密碼。",
-    emailLabel: "Gmail 或 Email",
+    authEyebrow: "歡迎回來",
+    authTitle: "歡迎回來",
+    authIntro: "輸入電子郵件以繼續",
+    emailLabel: "Email",
     sendingLink: "寄送中…",
     sendLink: "寄送登入連結",
     authNotConfigured: "登入服務尚未完成設定，請稍後再試。",
@@ -185,7 +185,7 @@ const copy = {
     loginRateLimited: "寄送太頻繁，請等待 60 秒後再試。",
     loginEmailUnauthorized: "目前寄信服務尚未開放給這個信箱，請聯絡管理者完成正式寄信設定。",
     loginWait: "請稍候",
-    loginSent: "登入連結已寄出，請到 Gmail 信箱點擊後回到這個頁面。",
+    loginSent: "登入連結已寄出，請到信箱點擊後回到這個頁面。",
     previewSummary: "完成看診中的錄音後，醫病溝通重點會整理在這裡。",
     previewMedication: "依藥袋標示的次數與時間服用，不自行增減藥量。",
     previewTasks: [
@@ -306,10 +306,10 @@ const copy = {
     shareReminder: "提醒：內容干焦是整理，請以醫療院所正式的醫囑為準。",
     shareTitle: "這擺看病重點",
     loadingLogin: "咧確認登入狀態…",
-    authEyebrow: "醫生交代，清楚記牢",
-    authTitle: "用 Gmail 登入",
+    authEyebrow: "歡迎轉來",
+    authTitle: "進入照護空間",
     authIntro: "拍 Email 入來，阮會寄一封安全登入的連結予你，毋免另外設密碼。",
-    emailLabel: "Gmail 抑是 Email",
+    emailLabel: "Email",
     sendingLink: "咧寄…",
     sendLink: "寄登入連結",
     authNotConfigured: "登入服務猶未設定好，請等一下閣試。",
@@ -322,7 +322,7 @@ const copy = {
     loginRateLimited: "寄傷密矣，請等 60 秒閣試一擺。",
     loginEmailUnauthorized: "目前寄批服務猶未開放予這个信箱，請聯絡管理者完成正式寄批設定。",
     loginWait: "請等一下",
-    loginSent: "登入連結寄出去矣，請去 Gmail 信箱撳連結了後轉來這个頁面。",
+    loginSent: "登入連結寄出去矣，請去信箱撳連結了後轉來這个頁面。",
     previewSummary: "看醫生當中的錄音完成了後，醫病溝通重點會整理佇遮。",
     previewMedication: "照藥袋頂懸寫的次數佮時間食藥，毋通家己加減藥量。",
     previewTasks: [
@@ -443,10 +443,10 @@ const copy = {
     shareReminder: "提醒：內容淨係整理，請以醫療院所正式个醫囑為準。",
     shareTitle: "這擺看症重點",
     loadingLogin: "確認等登入狀態…",
-    authEyebrow: "醫生交代，清楚記得",
-    authTitle: "用 Gmail 登入",
+    authEyebrow: "歡迎回來",
+    authTitle: "進入照護空間",
     authIntro: "輸入 Email，𠊎兜會寄一封安全登入个連結分你，毋使另外設定密碼。",
-    emailLabel: "Gmail 抑係 Email",
+    emailLabel: "Email",
     sendingLink: "寄等…",
     sendLink: "寄登入連結",
     authNotConfigured: "登入服務還吂設定好，請等一下再試。",
@@ -459,7 +459,7 @@ const copy = {
     loginRateLimited: "寄忒密哩，請等 60 秒過後再試。",
     loginEmailUnauthorized: "這下寄信服務還吂開放分這隻信箱，請聯絡管理者完成正式寄信設定。",
     loginWait: "請等一下",
-    loginSent: "登入連結寄出哩，請去 Gmail 信箱撳連結過後轉來這隻頁面。",
+    loginSent: "登入連結寄出哩，請去信箱撳連結過後轉來這隻頁面。",
     previewSummary: "看症當中个錄音完成過後，醫病溝通重點會整理在這。",
     previewMedication: "照藥袋頂項標个擺數同時間食藥，毋好自家加減藥量。",
     previewTasks: [
@@ -611,11 +611,13 @@ export function CareCompanion() {
   const [authSession, setAuthSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authConfigured, setAuthConfigured] = useState(true);
-  const [loginEmail, setLoginEmail] = useState("");
   const [authMessage, setAuthMessage] = useState("");
   const [authMessageKind, setAuthMessageKind] = useState<"success" | "error">("success");
   const [loginSubmitting, setLoginSubmitting] = useState(false);
   const [loginCooldown, setLoginCooldown] = useState(0);
+  const [recovery,setRecovery] = useState(false);
+  const [providers,setProviders] = useState({apple:false,google:false,passkey:false});
+  const [keyStatus,setKeyStatus] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -641,16 +643,23 @@ export function CareCompanion() {
           }
           return;
         }
+        const recovering = new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+        const passkey = !!config.passkey && !!window.PublicKeyCredential;
         const client = createClient(config.supabaseUrl, config.supabasePublishableKey, {
-          auth: { flowType: "implicit", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+          auth: { experimental: {passkey}, flowType: "implicit", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
         });
         const { data } = await client.auth.getSession();
         if (!active) return;
+        setProviders({apple:!!config.apple,google:!!config.google,passkey});
+        setRecovery(recovering && !!data.session);
         setSupabase(client);
         setAuthSession(data.session);
         setAuthReady(true);
         const listener = client.auth.onAuthStateChange((_event, session) => {
-          if (active) setAuthSession(session);
+          if (!active) return;
+          if (_event === "PASSWORD_RECOVERY") setRecovery(true);
+          if (!session) { setRecovery(false); setKeyStatus(""); }
+          setAuthSession(session);
         });
         unsubscribe = () => listener.data.subscription.unsubscribe();
       })
@@ -703,15 +712,14 @@ export function CareCompanion() {
     window.speechSynthesis?.cancel();
   };
 
-  const sendLoginLink = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!supabase || !loginEmail.trim() || loginCooldown > 0) return;
+  const sendLoginLink = async (loginEmail:string) => {
+    if (!supabase || !loginEmail.trim() || loginSubmitting || loginCooldown > 0) return;
     setLoginSubmitting(true);
     setAuthMessageKind("success");
     setAuthMessage(t.loginSending);
     const { error } = await supabase.auth.signInWithOtp({
       email: loginEmail.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/`, shouldCreateUser: true },
+      options: { emailRedirectTo: `${window.location.origin}/`, shouldCreateUser: false },
     });
     if (error) {
       setAuthMessageKind("error");
@@ -722,7 +730,7 @@ export function CareCompanion() {
       } else if (normalizedError.includes("email address not authorized")) {
         setAuthMessage(t.loginEmailUnauthorized);
       } else {
-        setAuthMessage(`${t.loginFailedPrefix}：${error.message || t.loginFailedPrefix}`);
+        setAuthMessage("無法寄送登入連結，請確認信箱或先建立帳號。");
       }
     } else {
       setAuthMessageKind("success");
@@ -1100,23 +1108,10 @@ export function CareCompanion() {
 
   const isLocalDemo = !authConfigured && process.env.NODE_ENV !== "production";
 
-  if (!authSession && !isLocalDemo) {
-    return (
-      <CareLoginScreen brand={t.brand} title={t.authTitle} eyebrow={t.authEyebrow} intro={t.authIntro} points={[t.authNoPassword, t.authSeparateData, t.authAnytimeSignOut]} safety={t.authSafety}>
-          {authConfigured ? (
-            <form className="login-form" onSubmit={sendLoginLink}>
-              <label htmlFor="login-email">{t.emailLabel}</label>
-              <input id="login-email" type="email" inputMode="email" autoComplete="email" placeholder="name@gmail.com" value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} required />
-              <button type="submit" disabled={loginSubmitting || loginCooldown > 0}>
-                {loginSubmitting ? t.sendingLink : loginCooldown > 0 ? `${t.loginWait} ${loginCooldown}s` : t.sendLink}<span>→</span>
-              </button>
-            </form>
-          ) : (
-            <div className="auth-error">{t.authNotConfigured}</div>
-          )}
-          {authMessage && <p className={authMessageKind === "error" ? "auth-error" : "auth-message"} role="status">{authMessage}</p>}
-      </CareLoginScreen>
-    );
+  if ((!authSession && !isLocalDemo) || recovery) {
+    return <CareLoginScreen key={String(recovery)} client={supabase} {...providers}
+      loginLink={{send:sendLoginLink,disabled:loginSubmitting || loginCooldown > 0,wait:loginCooldown,message:authMessage,isError:authMessageKind === "error"}} recovery={recovery}
+      done={()=>setRecovery(false)} unavailable={t.authNotConfigured} safety={t.authSafety}/>;
   }
 
   const viewerName = authSession?.user.email || t.localPreview;
@@ -1149,6 +1144,16 @@ export function CareCompanion() {
           </button>
           <div className="account-menu">
             <span className="account-name">{viewerName}</span>
+            {providers.passkey && supabase && <>
+              <button type="button" disabled={keyStatus==="設定中…"} onClick={async()=>{
+                setKeyStatus("設定中…");
+                try {
+                  const {error}=await supabase.auth.registerPasskey();
+                  setKeyStatus(error ? "未完成設定" : "已建立通行密鑰");
+                } catch { setKeyStatus("未完成設定"); }
+              }}>建立通行密鑰</button>
+              <span role="status">{keyStatus}</span>
+            </>}
             <button type="button" onClick={signOut}>{t.signOut}</button>
           </div>
         </div>

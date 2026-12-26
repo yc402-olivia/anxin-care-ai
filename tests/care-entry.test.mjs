@@ -29,22 +29,27 @@ test("login does not automatically enter the first or another profile", () => {
   const archivedSelected = profiles.map(row => row.id === "second" ? { ...row, archived_at: "2026-11-03" } : row);
   assert.equal(selectedCareSpace(archivedSelected, owner, "second"), undefined);
 });
-test("preview starts at a clearly labeled disabled login UI without accepting credentials", async () => {
+test("preview isolates sample credentials and stores only an entry flag", async () => {
   const preview = await readFile(new URL("./preview.tsx", import.meta.url), "utf8");
-  assert.match(preview, /\[hasEnteredPreview, setHasEnteredPreview\] = useState\(false\)/);
-  assert.match(preview, /!hasEnteredPreview \? <CareLoginScreen/);
-  assert.match(preview, /id="preview-login-email"[^>]+disabled/);
-  assert.match(preview, /寄送登入連結（預覽未啟用）/);
-  assert.match(preview, /體驗登入後流程（測試）/);
-  assert.doesNotMatch(preview, /signInWithOtp|createClient\(/);
+  const form = await readFile(new URL("../app/care/CareLoginScreen.tsx", import.meta.url), "utf8");
+  assert.match(preview, /<CareLoginScreen preview enter=\{enterPreview\}/);
+  assert.match(preview, /localStorage.setItem\(storageKey \+ "-entered","1"\)/);
+  assert.match(preview, /localStorage.removeItem\(storageKey \+ "-entered"\)/);
+  assert.doesNotMatch(preview, /signInWithOtp|createClient\(|signInWithPassword/);
+  assert.doesNotMatch(form, /localStorage|sessionStorage/);
+  assert.match(form, /if \(preview\) return go\(name\)/);
+  assert.match(form, /return props.enter\(\)/);
 });
-test("real login keeps Supabase magic-link authentication while workspace requires an explicit selection", async () => {
+test("real login supports passwords, recovery and optional providers with session restoration", async () => {
   const client = await readFile(new URL("../app/CareCompanion.tsx", import.meta.url), "utf8");
+  const form = await readFile(new URL("../app/care/CareLoginScreen.tsx", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../app/care/CareWorkspace.tsx", import.meta.url), "utf8");
-  assert.match(client, /if \(!authSession && !isLocalDemo\)/);
-  assert.match(client, /<CareLoginScreen brand=\{t.brand\}/);
-  assert.match(client, /<form className="login-form" onSubmit=\{sendLoginLink\}/);
-  assert.match(client, /supabase\.auth\.signInWithOtp/);
+  assert.match(client, /!authSession && !isLocalDemo/);
+  assert.match(client, /persistSession: true, autoRefreshToken: true/);
+  assert.match(client, /PASSWORD_RECOVERY/);
+  for (const method of ["signInWithPassword","signUp","signInWithOAuth","resetPasswordForEmail","updateUser","signInWithPasskey"])
+    assert.ok(form.includes("client.auth."+method+"("));
+  assert.match(form, /"current-password" : "new-password"/);
   assert.match(workspace, /useState<Tab>\("spaces"\)/);
   assert.doesNotMatch(workspace, /\|\| active\[0\]|loaded\.find\(p => !p.archived_at\)/);
   assert.match(workspace, /<CareSpaceSelection profiles=\{active\}/);

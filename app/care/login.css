@@ -1,0 +1,114 @@
+.auth-shell.mist-login,.anx-app[data-screen="spaces"] {
+  --mist-text:#102332; --mist-muted:#586a79; --mist-line:#dce6ec;
+  --entry-brand:#006b75; --entry-field:#b3c7cf; --mist-soft:#edf9fb;
+  display:flex; flex-direction:column; align-items:center; isolation:isolate;
+  background:radial-gradient(ellipse 65% 54% at 50% -16%,#b4f2ef 0%,#e3f8fc 46%,transparent 100%),#fff;
+  color:var(--mist-text); padding:0; min-height:100dvh; width:100%;
+}
+:root[data-theme="dark"] :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"]) {
+  --mist-text:#f4fbff; --mist-muted:#aec2d1; --mist-line:#314653;
+  --entry-brand:#62dfdf; --entry-field:#526d7c; --mist-soft:#14313c;
+  background:radial-gradient(ellipse 65% 54% at 50% -16%,#07535d,transparent),#0d1822;
+}
+body:has(.mist-login,.anx-app[data-screen="spaces"]) .anx-preview-chrome {
+  display:flex; align-items:center; justify-content:center; padding:0 12px;
+  flex-wrap:wrap; background:var(--paper); border-bottom:1px solid var(--mist-line);
+}
+body:has(.mist-login,.anx-app[data-screen="spaces"]) .anx-preview-chrome :is(.care-preview-banner,.anx-preview-tools) {
+  margin:0; padding:6px; font-size:12px; border:0; background:none; line-height:1.5;
+}
+.anx-preview-chrome ~ :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"]) { min-height:calc(100dvh - 40px); }
+.mist-login .mist-nav,.anx-app[data-screen="spaces"] .anx-header {
+  display:flex; position:static; justify-content:flex-end; align-items:center; width:100%;
+  background:none; box-shadow:none; border:0; padding:10px 3vw; height:66px; min-height:0; flex:none;
+}
+.auth-shell.mist-login .auth-card:not(.auth-loading),.anx-app[data-screen="spaces"] .care-content[data-view="spaces"] {
+  width:min(410px,calc(100% - 48px)); margin:auto; flex:none;
+  padding:24px 0 52px; background:none; border:0; box-shadow:none; text-align:center;
+}
+.anx-app[data-screen="spaces"] .care-content[data-view="spaces"] {
+  margin:max(0px,calc(50svh - 350px)) auto auto;
+}
+.entry-brand { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--mist-text); margin:0 auto 30px; }
+.entry-brand strong { font:650 24px/1.2 Inter,sans-serif; letter-spacing:-.045em; }
+.entry-brand .anx-logo-symbol,.entry-brand .anx-logo-symbol svg { width:38px; height:38px; }
+.entry-brand .anx-logo-symbol path:first-child { stroke:#00b5af; }
+.entry-brand .anx-logo-symbol path:last-child { stroke:var(--entry-brand); }
+.auth-shell.mist-login .auth-card h1 {
+  color:#475569; font-size:18px; font-weight:400; letter-spacing:.025em; margin:0 0 30px; padding:0; line-height:1.6; text-wrap:balance;
+}
+:root[data-theme=dark] .auth-shell.mist-login .auth-card h1 { color:var(--mist-muted); }
+.mist-login .login-form { grid-template-columns:minmax(0,1fr); text-align:center; gap:6px; }
+.mist-login .login-form label { color:var(--mist-muted); font-size:14px; font-weight:500; }
+.mist-login .auth-card .login-form input {
+  grid-area:2 / 1; min-width:0; height:48px; border:0; border-bottom:1px solid var(--entry-field); border-radius:0; padding:0 44px; text-align:center; font-size:17px;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23089b9d' stroke-width='1.6' fill='none'%3E%3Crect x='2' y='4' width='20' height='16' rx='3'/%3E%3Cpath d='m3 6 9 7 9-7'/%3E%3C/svg%3E") no-repeat left 12px center/20px;
+  box-shadow:none; color:var(--mist-text); opacity:1;
+}
+.mist-login .auth-card .login-form button {
+  grid-area:2 / 1; place-self:center end; z-index:1; display:grid; place-items:center;
+  width:44px; height:44px; min-height:44px; margin:0; padding:0; border:0;
+  border-radius:0; background:none; box-shadow:none; color:var(--entry-brand);
+}
+.mist-login .continue-symbol {
+  display:grid; place-items:center; color:var(--entry-brand);
+}
+.mist-login .login-form button:disabled .continue-symbol { opacity:.5; }
+.mist-login .auth-card .login-form button:hover:not(:disabled) { background:transparent; }
+.mist-note { margin:20px 0 0; display:flex; align-items:center; justify-content:center; gap:7px; color:var(--mist-muted); font-size:13px; }
+.mist-note svg { width:16px; height:16px; }
+.mist-disclaimer { text-align:center; margin:0; padding:22px 16px; font-size:12px; color:var(--mist-muted); text-wrap:balance; }
+:is(.mist-login,.anx-app[data-screen="spaces"]) button:focus-visible { outline:2px solid var(--entry-brand); outline-offset:3px; }
+@media(max-width:520px) {
+  .mist-login .mist-nav,.anx-app[data-screen="spaces"] .anx-header { padding:4px 12px; height:52px; }
+  .entry-brand { margin-bottom:22px; }
+  .auth-shell.mist-login .auth-card:not(.auth-loading),.anx-app[data-screen="spaces"] .care-content[data-view="spaces"] { padding:20px 0 32px; }
+}
+.auth-shell.mist-login .auth-card:not(.auth-loading) { width:min(368px,calc(100% - 48px)); }
+.mist-login.auth-preview .login-form label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.mist-login.auth-preview .login-form { gap:0; }
+@media(prefers-reduced-motion:no-preference) {
+  .mist-login .continue-symbol { transition:transform .18s ease; }
+  .mist-login button:is(:hover,:focus-visible):enabled .continue-symbol { transform:translateX(3px); }
+  .mist-login button:active:enabled .continue-symbol { transform:scale(.97); }
+  [data-login-fade="out"] ~ .mist-login :is(.entry-content,.mist-disclaimer) {
+    animation:space-out 380ms cubic-bezier(.4,0,.2,1) both;
+    pointer-events:none;
+  }
+  [data-login-fade="in"] ~ [data-screen="spaces"] :is(#care-content > :not(.anx-brand-button),.anx-account-navigation) {
+    animation:space-in 500ms cubic-bezier(.4,0,.2,1) 60ms both;
+  }
+}
+.mist-login .auth-card .login-form input[type=password],
+.mist-login .auth-card .login-form:has(input[type=password]) button,
+.mist-login .login-lock { grid-area:3 / 1; }
+.mist-login .auth-card .login-form input[type=password] { background:none; }
+.mist-login .login-lock { place-self:center start; margin-left:12px; color:#089b9d; pointer-events:none; }
+.mist-login .login-links { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:0 22px; margin-top:14px; overflow-wrap:anywhere; }
+.mist-login .login-links button { min-height:44px; padding:0; border:none; background:none; font:inherit; font-size:15px; color:var(--entry-brand); cursor:pointer; }
+.mist-login .login-links .login-demo { flex-basis:100%; font-size:14px; color:var(--mist-muted); }
+.mist-login .login-links button:hover { text-decoration:underline; text-underline-offset:4px; }
+.mist-login .login-links + .mist-note { margin-top:10px; }
+@media(prefers-reduced-motion:no-preference) {
+  .mist-login .login-form input[type=password],.mist-login .login-lock { animation:space-in 500ms cubic-bezier(.4,0,.2,1) both; }
+}
+.mist-login .login-links:has(.login-providers) { margin-top:24px; row-gap:18px; }
+.mist-login .login-providers {
+  display:grid; flex-basis:100%; grid-template-columns:max-content; justify-content:center; gap:4px;
+}
+.mist-login .login-providers button {
+  display:grid; grid-template-columns:21px auto; align-items:center; gap:12px; min-height:50px;
+  text-align:left; color:var(--mist-text); font-size:16px; font-weight:500; border-radius:0; box-shadow:none;
+}
+.mist-login .login-providers svg { justify-self:center; color:#000; }
+:root[data-theme=dark] .mist-login .login-providers svg { color:#fff; }
+@media(hover:hover) {
+  .mist-login .login-providers button:hover:enabled { text-decoration:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .mist-login .login-providers button { transition:transform .2s ease; }
+  .mist-login .login-providers button:active:enabled { transform:scale(.98); }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .mist-login .login-providers button:hover:enabled:not(:active) { transform:scale(1.035); }
+}
