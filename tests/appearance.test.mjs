@@ -9,7 +9,7 @@ test("appearance applies across app entry points and stores only a browser-local
   assert.match(source,/localStorage\.setItem\(storageKey,value\)/);
   assert.doesNotMatch(source,/supabase|fetch\(|userId|profileId/);
   for(const p of ["app/layout.tsx","src/main.tsx","tests/preview.tsx"])assert.match(await read(p),/<AppearanceProvider>/,p);
-  assert.match(await read("app/care/CareWorkspace.tsx"),/tab === "settings" && <><AppearanceSettings\//);
+  assert.match(await read("app/care/CareWorkspace.tsx"),/<summary>外觀設定<\/summary><AppearanceSettings\//);
 });
 test("both appearance palettes use readable text, action buttons and status tints",async()=>{
   const css=await read("app/care/reference-dashboard.css");

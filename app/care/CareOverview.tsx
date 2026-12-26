@@ -10,9 +10,10 @@ import { eligibleMeasurements, metrics, type Measurement, type Metric } from "./
 
 const dashboardMetrics:Metric[]=["blood_pressure","oxygen_saturation","pulse","weight"];
 type OverviewProps=Omit<ComponentProps<typeof ElderOverview>,"todayTasks"> & {
+  measurementRevision?:number;
   schedule:Omit<ComponentProps<typeof CareSchedulePage>,"mode"|"homePanels">;
 };
-export function CareOverview({schedule,...header}:OverviewProps){
+export function CareOverview({measurementRevision=0,schedule,...header}:OverviewProps){
   const {service}=schedule;
   const {profile}=header;
   const healthHref=(metric:Metric)=>careHref({view:"health",space:profile.id,metric});
@@ -23,7 +24,7 @@ export function CareOverview({schedule,...header}:OverviewProps){
       .then(result=>{if(active){setRows(eligibleMeasurements(result.flat(),profile.id));setStatus("ready");}})
       .catch(()=>{if(active){setStatus("error");setError("無法讀取健康數據，請重新讀取。");}});
     return()=>{active=false;};
-  },[service,profile.id,reload]);
+  },[service,profile.id,reload,measurementRevision]);
   const latest=dashboardMetrics.map(metric=>({metric,row:status==="ready"?latestMeasurement(rows,profile.id,metric):null}));
   const filled=latest.filter(item=>item.row!==null).length;
   const stateNotice=status==="loading"?<p role="status">讀取健康數據中…</p>:status==="error"?<div role="alert"><p>{error}</p><button type="button" className="care-text-button" onClick={()=>setReload(x=>x+1)}>重新讀取</button></div>:null;

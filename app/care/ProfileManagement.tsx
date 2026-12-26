@@ -23,6 +23,14 @@ export function ElderProfileForm({ initial, onSave, onCancel, saving, error, chi
   onCancel: () => void; saving: boolean; error: string; children?: ReactNode; managing?: boolean; basicExtras?: ReactNode;
 }) {
   const [validation, setValidation] = useState("");
+  const basicFields=(
+      <section className={managing ? "care-card" : "care-basic-fields"} aria-label="基本資料">
+        <TextField name="name" label="姓名或暱稱" value={initial?.name} required max={80} />
+        <label className="care-field"><span>生日 <small>（選填）</small></span><input name="birth_date" type="date" defaultValue={initial?.birth_date || ""} min="1800-01-01" max={calendarDate()} /></label>
+        {basicExtras}
+        {!managing&&<CareInstructionsField defaultValue={initial?.care_notes || ""} />}
+      </section>
+  );
   return <form className="care-profile-form" noValidate onSubmit={event => {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -33,13 +41,7 @@ export function ElderProfileForm({ initial, onSave, onCancel, saving, error, chi
   }}>
     {!managing && <p className="care-muted">只填姓名就能開始，其他資料之後再補。</p>}
     <fieldset disabled={saving} className={managing ? "care-management-fields" : ""}>
-      <section className={managing ? "care-card" : "care-basic-fields"} aria-label="基本資料">
-        {managing && <h2>基本資料</h2>}
-        <TextField name="name" label="姓名或暱稱" value={initial?.name} required max={80} />
-        <label className="care-field"><span>生日 <small>（選填）</small></span><input name="birth_date" type="date" defaultValue={initial?.birth_date || ""} min="1800-01-01" max={calendarDate()} /></label>
-        {basicExtras}
-        <CareInstructionsField defaultValue={initial?.care_notes || ""} />
-      </section>
+      {managing?<details className="family-disclosure" open><summary>基本資料</summary>{basicFields}</details>:basicFields}
       {children}
     </fieldset>
     {(validation || error) && <p className="care-notice care-notice-error" role="alert">{validation || error}</p>}
@@ -55,14 +57,20 @@ export function ProfileCompletionCard({ saving, error, onDismiss, onComplete }: 
   return <CareCard title="完善照護資料" className="care-completion-card"><button className="care-icon-button" type="button" aria-label="暫時關閉完善資料提醒" disabled={saving} onClick={onDismiss}>×</button><p>補充健康背景與緊急聯絡資訊，<br />讓家人和照護者更容易了解照護對象的需求。</p><button type="button" className="care-button" disabled={saving} onClick={onComplete}>完善資料</button>{error && <p className="care-notice care-notice-error" role="alert">{error}</p>}</CareCard>;
 }
 
-export function HealthBackgroundSection({ profile, conditions, onConditions, onPending }: { profile: ElderlyProfile; conditions: string[]; onConditions: (conditions: string[]) => void; onPending?: (text: string) => void }) {
+function GeneralAllergies({profile}:{profile:ElderlyProfile}) {
   const [allergyStatus, setAllergyStatus] = useState(profile.allergy_status || (profile.allergies ? "known" : "unknown"));
+  return <>
+    <label className="care-field"><span>一般過敏</span><select name="allergy_status" value={allergyStatus} onChange={e => setAllergyStatus(e.target.value as typeof allergyStatus)}><option value="unknown">尚未確認</option><option value="none">沒有已知過敏</option><option value="known">有已知過敏</option></select></label>
+    <div hidden={allergyStatus !== "known"}><TextField name="allergies" label="已知過敏內容" value={profile.allergies} required={allergyStatus === "known"} area max={2000} /></div>
+    {allergyStatus !== "known" && profile.allergies && <p className="care-muted">原有過敏備註仍會保留，切回「有已知過敏」即可查看。</p>}
+  </>;
+}
+
+export function HealthBackgroundSection({ profile, conditions, onConditions, onPending }: { profile: ElderlyProfile; conditions: string[]; onConditions: (conditions: string[]) => void; onPending?: (text: string) => void }) {
   return <CareCard title="健康背景">
     <ChronicConditionSelector value={conditions} onChange={onConditions} onPending={onPending} />
     <TextField name="medical_conditions" label="醫療備註（保留原有內容）" value={profile.medical_conditions} area max={2000} />
-    <label className="care-field"><span>過敏資訊</span><select name="allergy_status" value={allergyStatus} onChange={e => setAllergyStatus(e.target.value as typeof allergyStatus)}><option value="unknown">未知／尚未確認</option><option value="none">目前無已知過敏</option><option value="known">有已知過敏</option></select></label>
-    <div hidden={allergyStatus !== "known"}><TextField name="allergies" label="已知過敏內容" value={profile.allergies} required={allergyStatus === "known"} area max={2000} /></div>
-    {allergyStatus !== "known" && profile.allergies && <p className="care-muted">原有過敏備註仍會保留，切回「有已知過敏」即可查看。</p>}
+
     <TextField name="mobility_notes" label="行動協助備註" value={profile.mobility_notes} area max={2000} />
     <TextField name="dietary_notes" label="飲食注意事項" value={profile.dietary_notes} area max={2000} />
   </CareCard>;
@@ -73,14 +81,14 @@ export function EmergencyContactSection({ profile }: { profile: ElderlyProfile }
 }
 
 export function CareTeamSection({ profile, members, status, onRetry, onAdd, onEdit }: { profile: ElderlyProfile; members: CareTeamMember[]; status: "loading" | "ready" | "error"; onRetry: () => void; onAdd: () => void; onEdit: (member: CareTeamMember) => void }) {
-  return <CareCard title="照護團隊"><p className="care-muted">記錄實際參與照護的家人與專業照護者。這是照護名冊，不會自動建立登入帳號、寄出邀請或開放資料權限。</p>
+  return <CareCard title="聯絡人名冊"><p className="care-muted">記錄實際參與照護的家人與專業照護者。這是照護名冊，不會自動建立登入帳號、寄出邀請或開放資料權限。</p>
     {profile.primary_caregiver && <p className="care-account-scope care-note-text">原有照護者備註：{profile.primary_caregiver}（保留舊資料；請從名冊指定主要照護者）</p>}
     {status === "loading" ? <p role="status">正在讀取照護團隊…</p> : status === "error" ? <div className="care-notice care-notice-error" role="alert"><p>無法讀取照護團隊，尚未變更原有指定。</p><button type="button" className="care-button care-button-secondary" onClick={onRetry}>重新讀取</button></div> : <>
       {!members.length && <CareEmpty title="尚未加入照護成員" text="先加入實際照護的家人或專業照護者，再指定主要照護者。" />}
-      {["family", "professional"].map(role => <div className="care-team-group" key={role}><h3>{role === "family" ? "家人成員" : "專業照護者"}</h3>{!members.some(m => m.role === role) ? <p className="care-muted">尚無成員</p> : <ul>{members.filter(m => m.role === role).map(m => <li key={m.id}><div><strong>{m.name}</strong><small>{relationshipOptions[m.relationship as keyof typeof relationshipOptions]}{m.id === profile.primary_caregiver_member_id && " · 主要照護者"}</small></div><button type="button" className="care-text-button" onClick={() => onEdit(m)}>編輯成員</button></li>)}</ul>}</div>)}
+      {["family", "professional"].map(role => <div className="care-team-group" key={role}><h3>{role === "family" ? "家庭聯絡人" : "專業照護聯絡人"}</h3>{!members.some(m => m.role === role) ? <p className="care-muted">尚無成員</p> : <ul>{members.filter(m => m.role === role).map(m => <li key={m.id}><div><strong>{m.name}</strong><small>{relationshipOptions[m.relationship as keyof typeof relationshipOptions]}{m.id === profile.primary_caregiver_member_id && " · 主要照護者"}</small></div><button type="button" className="care-text-button" onClick={() => onEdit(m)}>編輯成員</button></li>)}</ul>}</div>)}
       <label className="care-field"><span>主要照護者</span><select name="primary_caregiver_member_id" defaultValue={profile.primary_caregiver_member_id || ""}><option value="">尚未指定</option>{members.map(m => <option key={m.id} value={m.id}>{m.name} · {relationshipOptions[m.relationship as keyof typeof relationshipOptions]}</option>)}</select></label><p className="care-muted">指定後請按頁面下方的「儲存資料」。</p>
     </>}
-    <button type="button" className="care-button care-button-secondary" disabled={status !== "ready"} onClick={onAdd}>＋ 加入照護成員</button>
+    <button type="button" className="care-button care-button-secondary" disabled={status !== "ready"} onClick={onAdd}>＋ 新增聯絡人</button>
   </CareCard>;
 }
 
@@ -97,8 +105,9 @@ function CareMemberForm({ initial, onSave, onClose, saving, error }: { initial: 
   }}><fieldset disabled={saving}><TextField name="member_name" label="成員姓名" value={initial?.name} required max={80} /><label className="care-field"><span>成員類型</span><select value={role} onChange={e => setRole(e.target.value as typeof role)}><option value="family">家人成員</option><option value="professional">專業照護者</option></select></label>{role === "family" && <label className="care-field"><span>與照護對象的關係</span><select name="relationship" defaultValue={initial?.role === "family" ? initial.relationship : "other"}>{Object.entries(relationshipOptions).filter(([value]) => value !== "caregiver").map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}</fieldset>{(validation || error) && <p role="alert" className="care-notice care-notice-error">{validation || error}</p>}<div className="care-form-actions"><button type="button" className="care-button care-button-secondary" onClick={onClose} disabled={saving}>取消</button><button className="care-button" disabled={saving}>{saving ? "儲存中…" : "儲存成員"}</button></div></form>;
 }
 
-export function ElderProfileManager({ profile, supabase, userId, onSaved, onBack, focusNotes = false }: { profile: ElderlyProfile; supabase: SupabaseClient | null; userId: string | null; onSaved: (profile: ElderlyProfile) => void; onBack: () => void; focusNotes?: boolean }) {
+export function ElderProfileManager({ profile, supabase, userId, onSaved, onBack, focusNotes = false, focusTeam = false }: { profile: ElderlyProfile; supabase: SupabaseClient | null; userId: string | null; onSaved: (profile: ElderlyProfile) => void; onBack: () => void; focusNotes?: boolean; focusTeam?:boolean }) {
   const container = useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(focusTeam)container.current?.querySelector<HTMLElement>("[data-team] summary")?.focus();},[focusTeam]);
   useEffect(() => { if (focusNotes) container.current?.querySelector<HTMLTextAreaElement>('textarea[name="care_notes"]')?.focus(); }, [focusNotes]);
   const [members, setMembers] = useState<CareTeamMember[]>([]);
   const [teamStatus, setTeamStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -183,10 +192,16 @@ export function ElderProfileManager({ profile, supabase, userId, onSaved, onBack
   return <div ref={container} className="care-profile-management">
     {!ready && <p role="status" className="care-notice">進階照護資料尚待資料庫設定；目前可編輯基本資料，既有健康與聯絡資料不會被清除。</p>}
     <ElderProfileForm initial={profile} managing onSave={save} onCancel={onBack} saving={saving || memberSaving} error={error} basicExtras={wizardReady && <label className="care-field"><span>與照護對象的關係 <small>（選填）</small></span><input name="creator_relationship" maxLength={40} placeholder="例如：女兒" defaultValue={relationshipLabel(profile.creator_relationship)}/></label>}>
+      {(ready||wizardReady)&&<details className="family-disclosure"><summary>過敏資訊</summary>
+      {ready&&<GeneralAllergies profile={profile}/>}
       {wizardReady && <CareCard title="藥物過敏"><MedicationAllergySelector status={drugStatus} entries={drugs} confirmed={drugConfirmed} onConfirm={setDrugConfirmed} onStatus={value => { setDrugStatus(value); setDrugConfirmed(false); }} onEntries={value => { setDrugs(value); setDrugConfirmed(false); }} onPending={setPendingDrug} /><p className="care-muted">與原有一般過敏備註分開記錄，不會覆寫舊資料。</p></CareCard>}
-      {ready && <><HealthBackgroundSection profile={profile} conditions={conditions} onConditions={setConditions} onPending={setPendingCondition} /><EmergencyContactSection profile={profile} /><CareTeamSection profile={profile} members={members} status={teamStatus} onRetry={() => { setTeamStatus("loading"); setReload(n => n + 1); }} onAdd={() => { setMemberError(""); setMemberEditor("new"); }} onEdit={m => { setMemberError(""); setMemberEditor(m); }} /></>}
+      </details>}
+      {ready&&<details className="family-disclosure"><summary>健康背景</summary><HealthBackgroundSection profile={profile} conditions={conditions} onConditions={setConditions} onPending={setPendingCondition} /></details>}
+      <details className="family-disclosure" open={focusNotes}><summary>特別照護注意事項</summary><CareInstructionsField defaultValue={profile.care_notes||""}/></details>
+      {ready&&<details className="family-disclosure"><summary>緊急聯絡人</summary><EmergencyContactSection profile={profile} /></details>}
+      {ready&&<details className="family-disclosure" data-team open={focusTeam}><summary>聯絡人與主要照護者</summary><CareTeamSection profile={profile} members={members} status={teamStatus} onRetry={() => { setTeamStatus("loading"); setReload(n => n + 1); }} onAdd={() => { setMemberError(""); setMemberEditor("new"); }} onEdit={m => { setMemberError(""); setMemberEditor(m); }} /></details>}
       {!ready && <CareCard title="原有照護資料"><dl className="care-information">{[["主要照護者", profile.primary_caregiver], ["醫療備註", profile.medical_conditions], ["過敏", profile.allergies], ["行動協助", profile.mobility_notes], ["飲食", profile.dietary_notes], ["緊急聯絡人", profile.emergency_name], ["電話", profile.emergency_phone]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "尚未填寫"}</dd></div>)}</dl></CareCard>}
     </ElderProfileForm>
-    {memberEditor && <CareDialog title={memberEditor === "new" ? "加入照護成員" : "編輯照護成員"} closeLabel="關閉" busy={memberSaving} onClose={() => setMemberEditor(null)}><CareMemberForm initial={memberEditor === "new" ? null : memberEditor} onSave={saveMember} onClose={() => setMemberEditor(null)} saving={memberSaving} error={memberError} /></CareDialog>}
+    {memberEditor && <CareDialog title={memberEditor === "new" ? "新增聯絡人" : "編輯聯絡人"} closeLabel="關閉" busy={memberSaving} onClose={() => setMemberEditor(null)}><CareMemberForm initial={memberEditor === "new" ? null : memberEditor} onSave={saveMember} onClose={() => setMemberEditor(null)} saving={memberSaving} error={memberError} /></CareDialog>}
   </div>;
 }

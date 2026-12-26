@@ -148,7 +148,7 @@ test('schedule API authenticates, validates future calendar ranges and rejects f
 });
 test('schedule owners share a filtered form and stores; history reads the original occurrence reports',async()=>{
  const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8'),workspace=await read('app/care/CareWorkspace.tsx'),page=await read('app/care/CareSchedulePage.tsx');
- assert.match(workspace,/tab === "reminders" \|\| tab === "medication" \|\| tab === "calendar"/);assert.match(page,/<ScheduleForm[^>]*owner=\{mode\}/);assert.match(page,/service\.saveSchedule\(/);assert.doesNotMatch(page,/createArrangement|\.from\(|localStorage/);
+ assert.match(workspace,/tab === "reminders" \|\| tab === "medication" \|\| tab === "calendar"/);assert.match(page,/<ScheduleForm[^>]*owner=\{editor==="new"\?mode:scheduleOwner\(normalizeSchedule\(editor\).schedule_type\)\} unified=\{unified\}/);assert.match(page,/service\.saveSchedule\(/);assert.doesNotMatch(page,/createArrangement|\.from\(|localStorage/);
  assert.match(await read('app/care/ScheduleReportRecords.tsx'),/service\.scheduleReports\(profile,day,day\)/);
  for(const path of ['app/care/DesktopNavigation.tsx','app/care/CareWorkspace.tsx','app/care/SpaceSettingsPage.tsx'])assert.doesNotMatch(await read(path),/用藥與提醒|照護提醒設定|行事曆（開發中）/);
 });

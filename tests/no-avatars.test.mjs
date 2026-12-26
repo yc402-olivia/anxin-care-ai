@@ -6,7 +6,7 @@ test("care spaces, home and settings display names and roles without photo or in
   for(const file of ["app/care/AppDesign.tsx","app/care/CareSpaceSelection.tsx","app/care/SpaceSettingsPage.tsx"]){
     const source=await read(file);
     assert.doesNotMatch(source,/ProfileAvatar|anx-avatar|referencePortraits|backgroundImage|slice\(0, ?1\)/,file);
-    assert.match(source,file.endsWith("AppDesign.tsx")?/value=\{item\.id\}>\{item\.name\}/:/profile\.name/,file);
+    assert.match(source,file.endsWith("AppDesign.tsx")?/value=\{item\.id\}>\{item\.name\}/:file.endsWith("CareSpaceSelection.tsx")?/item\.name/:/profile\.name/,file);
   }
   const selection=await read("app/care/CareSpaceSelection.tsx");
   assert.match(selection,/<RoleBadge/);assert.match(selection,/onEnter\(profile\)/);

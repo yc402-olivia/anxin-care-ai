@@ -1,0 +1,83 @@
+/* The guide is part of the page: no overlay or blocked care actions. */
+.anx-app :is(.care-guide,.guide-checks) {
+  width:100%; max-width:1120px; margin:0 auto 16px;
+  border:1px solid var(--border); background:var(--primary-surface);
+  border-radius:var(--radius-card); box-shadow:var(--panel-shadow);
+}
+.anx-app .care-guide { display:flex; align-items:center; gap:16px 32px; padding:18px 24px; }
+.guide-copy { flex:1; min-width:0; }
+.guide-meta,.guide-meter,.guide-buttons,.guide-heading { display:flex; align-items:center; }
+.guide-meta { gap:12px; color:var(--brand-primary); font-size:.84rem; font-weight:660; }
+.guide-meter { gap:4px; }
+.guide-meter i { width:19px; height:4px; background:var(--border); border-radius:4px; }
+.guide-meter i[data-lit=true] { background:var(--brand-primary); }
+.anx-app .care-guide h2 { font-size:1.1rem; line-height:1.48; margin:9px 0 4px; color:var(--ink); font-weight:700; text-wrap:pretty; }
+.anx-app .care-guide h2 svg { display:inline-block; margin-right:7px; color:var(--brand-primary); vertical-align:-.2em; }
+.care-guide h2 span { color:var(--control-line); }
+.anx-app .care-guide p { margin:0; color:var(--secondary-text); line-height:1.65; font-size:.94rem; max-width:40em; }
+.guide-buttons { gap:14px; flex-wrap:wrap; justify-content:flex-end; }
+.anx-app .guide-buttons button { min-height:44px; padding:0 3px; font-size:.92rem; }
+.anx-app .guide-buttons .care-button { padding:0 16px; gap:6px; }
+.anx-app .guide-buttons button:first-child { color:var(--secondary-text); }
+.anx-app .guide-buttons svg { width:17px; }
+.anx-app:has(.care-guide[data-step=home]) [data-guide-nav=home],
+.anx-app:has(.care-guide[data-step=add]) [data-guide-nav=add],
+.anx-app:has(.care-guide[data-step=records]) [data-guide-nav=records],
+.anx-app:has(.care-guide[data-step=reminders]) [data-guide-nav=reminders] {
+  box-shadow:inset 0 0 0 2px var(--brand-primary);
+}
+.anx-app:has(.care-guide[data-step=records]) .anx-bottom-navigation [data-guide-nav=records],
+.anx-app:has(.care-guide[data-step=reminders]) .anx-bottom-navigation [data-guide-nav=reminders] {
+  box-shadow:inset 0 0 0 2px var(--priority-accent); color:var(--priority-accent);
+}
+.anx-app:has(.care-guide[data-step=add]) .anx-bottom-navigation button.anx-nav-add { box-shadow:none; }
+.anx-app:has(.care-guide[data-step=add]) .anx-bottom-navigation button.anx-nav-add > span {
+  box-shadow:0 0 0 4px var(--nav-surface),inset 0 0 0 3px var(--nav-active-text),inset 0 0 0 5px var(--priority-accent);
+  background:var(--primary-surface); color:var(--brand-primary);
+}
+.anx-app .guide-checks { position:relative; padding:0 18px; }
+.guide-checks summary,.guide-questions summary { cursor:pointer; padding:14px 0; color:var(--ink); font-weight:650; line-height:1.5; }
+.guide-checks summary { padding-right:42px; }
+.guide-checks summary span { margin-left:8px; color:var(--brand-primary); font-size:.9rem; }
+.guide-checks button,.anx-app button.guide-hint,.guide-replay {
+  display:flex; align-items:center; gap:10px; color:var(--brand-primary); text-align:left;
+  background:none; border:0; min-height:44px; padding:0; cursor:pointer;
+}
+.guide-checks > button,.anx-app button.guide-hint { justify-content:center; width:44px; flex:none; border-radius:50%; }
+.guide-checks > button { position:absolute; right:8px; top:4px; }
+.guide-checks details button { width:100%; border-top:1px solid var(--border); font-size:.95rem; padding:10px 0; min-height:50px; }
+.guide-checks details button > span:first-child { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; border:1px solid var(--control-line); flex:none; }
+.guide-checks details button > span[data-seen=true] { background:var(--mint-surface); border-color:transparent; }
+.guide-checks button svg,.guide-replay svg { flex:none; }
+.guide-checks details button svg { width:16px; }
+.guide-checks details button > svg,.guide-replay svg:last-child { margin-left:auto; }
+
+.anx-app .guide-heading { min-width:0; gap:0; }
+.anx-app .guide-heading h2 { margin:0; }
+.anx-app .guide-replay { width:100%; background:var(--mint-surface); color:var(--mint-text); padding:14px; border-radius:16px; font-weight:680; margin-bottom:8px; }
+.guide-replay small { display:block; margin-top:3px; font-size:.85rem; font-weight:500; }
+.guide-questions details+details { border-top:1px solid var(--border); }
+.anx-app .guide-explanation,.anx-app .guide-questions p { margin:0; font-size:.96rem; line-height:1.7; color:var(--secondary-text); }
+.guide-explanation dt { color:var(--ink); font-weight:680; }
+.guide-explanation dd { margin:0; }
+.guide-explanation div+div { margin-top:14px; }
+.guide-questions details[open] > summary { color:var(--brand-primary); }
+.guide-questions details[open] { padding-bottom:16px; }
+.anx-app :is(.guide-hint,.guide-checks button,.guide-replay):hover:not(:disabled) { background:var(--surface-subtle); color:var(--ink); }
+.anx-app :is(.guide-hint,.guide-checks button,.guide-checks summary,.guide-questions summary,.guide-replay):focus-visible {
+  outline:3px solid var(--focus); outline-offset:1px;
+}
+.anx-app[data-text-size=large] :is(.care-guide p,.guide-buttons button,.guide-questions p,.guide-explanation,.guide-checks details button) { font-size:1.1rem; }
+@media(max-width:860px) {
+  .anx-app .care-guide { display:block; padding:16px; }
+  .guide-buttons { gap:10px; margin-top:12px; }
+  .guide-buttons button:first-child { margin-right:auto; }
+  .anx-app .guide-buttons .care-button { padding:0 12px; }
+}
+@media(max-width:365px) {
+  .anx-app .care-guide { padding:14px; }
+  .anx-app .guide-buttons .care-button svg { display:none; }
+  .guide-buttons { gap:5px; }
+  .anx-app .care-guide h2 { font-size:1rem; }
+  .anx-app[data-text-size=large] .guide-buttons .care-button { padding-inline:8px; }
+}

@@ -33,13 +33,12 @@ test("priority card links to actual pending schedule, with no fabricated health 
   assert.match(css,/@container \(min-width:750px\)/);
   assert.match(css,/prefers-reduced-motion/);
 });
-test("inner-page schedule totals use the same scoped occurrences and reports, only after loading",async()=>{
+test("grouped schedule lists use the same scoped occurrences and reports, only after loading",async()=>{
   const [schedule,inner]=await Promise.all([read("app/care/CareSchedulePage.tsx"),read("app/care/premium-workspaces.css")]);
-  assert.match(schedule,/const daySummary=summarizeCareDay\(allowed,reports,day\)/);
-  assert.match(schedule,/state==="ready"&&mode!=="calendar"&&<dl className="anx-day-summary"/);
-  assert.match(schedule,/<dd>\{allowed.length\}/);
-  assert.match(schedule,/<dd>\{daySummary.pending.length\}/);
-  assert.match(schedule,/<dd>\{daySummary.completed\}/);
+  assert.match(schedule,/filterScheduleDay\(allowed,reports,day,filter,context\?\.user_id\)/);
+  assert.match(schedule,/state==="loading"[\s\S]*state==="error"[\s\S]*"上午","下午","晚上","未指定時間"/);
+  assert.match(schedule,/matching.filter\(item=>period\(item\)===label\)/);
+  assert.match(schedule,/items.map\(occurrenceCard\)/);
   assert.match(schedule,/className="care-text-button anx-report-action" onClick=\{\(\)=>openReport\(item\)\}/);
   assert.match(inner,/\.anx-schedule-entry:has\(.+\) \.anx-record-actions \.anx-report-action/);
 });

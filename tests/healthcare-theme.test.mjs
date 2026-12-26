@@ -33,7 +33,7 @@ test('shared controls preserve accessible states, calendar selection and integra
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none !important/);
   assert.match(care,/\.care-dialog > header/);
   assert.match(dialog,/dialog\.showModal\(\)/);
-  assert.match(login,/auth-identity[\s\S]*auth-stage/);
+  assert.match(login,/<EntryBrand\/>[\s\S]*aria-live="polite"[\s\S]*className="login-form"/);
   assert.match(schedule,/\.anx-schedule-entry-time/);
   assert.match(schedule,/\[aria-pressed="true"\]/);
 });

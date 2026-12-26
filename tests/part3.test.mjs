@@ -41,8 +41,8 @@ test("desktop and phone integrate shared services, charts and per-space authoriz
   assert.doesNotMatch(overview,/demo\.(bloodPressure|heartRate)|localStorage|fetch\(/);
   assert.match(workspace,/canManage=Boolean\(permission\?\.can_manage\)/);
   assert.match(workspace,/DesktopNavigation[^>]*canManage=\{canManage\}/);
-  for(const label of ["總覽","照護紀錄","健康紀錄","照護計畫","用藥管理","家庭成員","設定"])assert.ok(nav.includes(label));
-  assert.match(nav,/id:"calendar"/);
+  for(const label of ["今日","紀錄","新增紀錄","安排","我的"])assert.ok(nav.includes(label));
+  assert.match(nav,/id:"reminders"/);
   assert.match(workspace,/tab === "medication" \|\| tab === "calendar"/);
   assert.match(workspace,/mode=\{tab\}/);
   assert.match(nav,/!item.admin\|\|canManage/);assert.match(model,/"calendar"/);

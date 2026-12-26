@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
-import { Activity, Bell, CalendarDays, Camera, ChartNoAxesCombined, Check, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, Ellipsis, Footprints, Heart, House, LayoutGrid, LogIn, Mic, Pill, Plus, Settings, ShieldCheck, Smile, Sparkles, UserRound, UsersRound, Utensils } from "lucide-react";
+import { Moon, NotebookPen, HeartPulse, CalendarCheck, Activity, Bell, CalendarDays, Camera, ChartNoAxesCombined, Check, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, Ellipsis, Footprints, Heart, House, LayoutGrid, LogIn, Mic, Pill, Plus, Settings, ShieldCheck, Smile, Sparkles, UserRound, UsersRound, Utensils } from "lucide-react";
 import type { ElderlyProfile } from "./profiles";
 import { spaceRoleLabels, type DemoSpace, type SpaceRole } from "./designModel";
 import { MeasurementSummary } from "./MeasurementSummary";
 import type { Metric } from "./part2Model";
 import type { Measurement } from "./part2Model";
 
-export type AppIconName = "heart" | "home" | "records" | "microphone" | "bell" | "more" | "back" | "arrow" | "plus" | "join" | "users" | "profile" | "shield" | "calendar" | "check" | "activity" | "alert" | "settings" | "utensils" | "pill" | "walk" | "smile" | "chart" | "camera" | "sparkles" | "workspace";
+export type AppIconName = "sleep" | "notebook" | "vitals" | "agenda" | "heart" | "home" | "records" | "microphone" | "bell" | "more" | "back" | "arrow" | "plus" | "join" | "users" | "profile" | "shield" | "calendar" | "check" | "activity" | "alert" | "settings" | "utensils" | "pill" | "walk" | "smile" | "chart" | "camera" | "sparkles" | "workspace";
 const icons = {
   utensils:Utensils,pill:Pill,walk:Footprints,smile:Smile,chart:ChartNoAxesCombined,heart:Heart,home:House,
   records:ClipboardList,microphone:Mic,bell:Bell,more:Ellipsis,back:ChevronLeft,arrow:ChevronRight,plus:Plus,
   join:LogIn,users:UsersRound,profile:UserRound,shield:ShieldCheck,calendar:CalendarDays,check:Check,
   activity:Activity,alert:CircleAlert,settings:Settings,camera:Camera,sparkles:Sparkles,
-  workspace:LayoutGrid,
+  workspace:LayoutGrid,sleep:Moon,notebook:NotebookPen,vitals:HeartPulse,agenda:CalendarCheck,
 } as const;
 export function AppIcon({ name, className = "" }: { name: AppIconName; className?: string }) {
   const Icon=icons[name];
@@ -51,11 +51,37 @@ export function MetricCard({label,metric,row,unit,href}:{label:string;metric:Met
     <div><h3>{label}</h3><MeasurementSummary row={row} unit={unit} compact/></div>
   </a>;
 }
-export type AppNavId = "home" | "records" | "assistant" | "reminders" | "settings";
-export const appNavigation: { id: AppNavId; label: string; icon: AppIconName }[] = [
-  { id: "home", label: "首頁", icon: "home" }, { id: "records", label: "紀錄", icon: "records" },
-  { id: "assistant", label: "AI 助理", icon: "microphone" }, { id: "reminders", label: "照護計畫", icon: "calendar" }, { id: "settings", label: "更多", icon: "more" },
-];
-export function AppNavigation({ current, disabled, onNavigate, desktop = false, moreOpen = false }: { current: string; disabled: boolean; onNavigate: (id: AppNavId) => void; desktop?: boolean; moreOpen?: boolean }) {
-  return <nav className={desktop ? "anx-desktop-navigation" : "anx-bottom-navigation"} aria-label={desktop ? "桌面主要導覽" : "主要導覽"}>{appNavigation.map(item => <button type="button" key={item.id} className={item.id === "assistant" ? "anx-nav-ai" : ""} disabled={disabled} aria-current={(current === item.id || (current === "spaces" && item.id === "home")) ? "page" : undefined} aria-haspopup={item.id==="settings"&&!desktop?"dialog":undefined} aria-expanded={item.id==="settings"&&!desktop?moreOpen:undefined} onClick={() => onNavigate(item.id)}><span><AppIcon name={item.icon} /></span>{item.label}</button>)}</nav>;
+export const appNavigation = [
+  { id: "home", label: "今日", icon: "home" },
+  { id: "records", label: "紀錄", icon: "records" },
+  { id: "add", label: "新增", icon: "plus" },
+  { id: "reminders", label: "安排", icon: "agenda" },
+  { id: "settings", label: "我的", icon: "profile" },
+] as const satisfies readonly { id: string; label: string; icon: AppIconName }[];
+export type AppNavId = typeof appNavigation[number]["id"];
+
+export function AppNavigation({ current, disabled, canAdd, openSheet, onNavigate }: {
+  current: Exclude<AppNavId, "add">;
+  disabled: boolean;
+  canAdd: boolean;
+  openSheet: "add" | null;
+  onNavigate: (id: AppNavId) => void;
+}) {
+  return <nav className="anx-bottom-navigation" aria-label="主要導覽">
+    {appNavigation.map(({ id, label, icon }) => {
+      const opensDialog = id === "add";
+      return <button type="button" key={id} data-guide-nav={id} className={id === "add" ? "anx-nav-add" : undefined}
+        disabled={disabled || (id === "add" && !canAdd)}
+        aria-current={current === id ? "page" : undefined}
+        aria-haspopup={opensDialog ? "dialog" : undefined}
+        aria-expanded={opensDialog ? openSheet === id : undefined}
+        onClick={() => onNavigate(id)}>
+        <span><AppIcon name={icon} /></span>{label}
+      </button>;
+    })}
+  </nav>;
+}
+
+export function RecipientMark({name}:{name:string}){
+  return <span aria-hidden="true" className="family-mark">{Array.from(name.trim())[0] || <AppIcon name="profile"/>}</span>;
 }

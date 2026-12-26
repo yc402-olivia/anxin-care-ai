@@ -58,7 +58,7 @@
 .anx-bottom-navigation button { position:relative; display:grid; place-items:center; align-content:center; gap:3px; border:1px solid transparent; border-radius:7px; min-width:0; min-height:54px; padding:2px; color:var(--muted); background:transparent; font-size:.75rem; cursor:pointer; }
 .anx-bottom-navigation button[aria-current="page"] { color:var(--green); background:var(--anx-soft); font-weight:700; }
 .anx-bottom-navigation button > span { display:grid; place-items:center; }
-.anx-bottom-navigation .anx-nav-ai .anx-icon { width:20px; height:20px; }
+.anx-bottom-navigation .anx-nav-add .anx-icon { width:24px; height:24px; }
 .anx-more-links { display:grid; border:1px solid var(--line); background:var(--paper); border-radius:10px; margin:0 0 16px; }
 .anx-more-links > button { display:flex; align-items:center; gap:12px; padding:10px 14px; min-height:46px; text-align:left; border:0; background:transparent; font-size:.875rem; font-weight:600; }
 .anx-more-links > button + button { border-top:1px solid var(--line); }

@@ -46,7 +46,11 @@ test("overview uses reference links; the same theme provider controls login, hea
   assert.doesNotMatch(home,/openReport\(|setEditor\(|saveReport\(|reportDialog/);
   assert.match(home,/careHref\(\{view:scheduleOwner/);
   assert.match(panels,/<a className=/);
-  assert.match(workspace,/<ThemeToggle\/>[\s\S]*aria-label="通知"/);
+  assert.match(workspace,/<ThemeToggle\/>/);
+  assert.doesNotMatch(workspace,/aria-label="通知"/);
+  const today=await read("FamilyDay.tsx");
+  assert.match(today,/view:"reminders",space:profile,date:day/);
+  assert.match(today,/setTarget\(next.key\)/);
   assert.match(appearance,/document.documentElement.dataset.theme=mode/);
   assert.match(login,/<ThemeToggle\/>/);
   assert.match(css,/\.anx-sidebar::after \{ content:none/);
@@ -55,20 +59,24 @@ test("schedule details are static on the owner page; only cross-page cards have 
   const page=await readFile(new URL("../app/care/CareSchedulePage.tsx",import.meta.url),"utf8");
   const li=page.match(/return <li className="anx-panel anx-schedule-entry"[^\n]+/)?.[0];
   assert.ok(li);
-  assert.match(li,/\{owner!==mode&&<a className="anx-entry-link"/);
+  assert.match(li,/\{!unified&&owner!==mode&&<a className="anx-entry-link"/);
   assert.match(li,/onClick=\{\(\)=>openReport\(item\)\}/);
   assert.match(li,/setEditor\(source\)/);
 });
-test("workspace grid uses one full-card control per authorized profile and keeps demo notice in the preview bar",async()=>{
+test("account picker separates radio selection from explicit entry and keeps demo warnings",async()=>{
   const read=path=>readFile(new URL(`../${path}`,import.meta.url),"utf8");
-  const [selection,workspace,nav,preview,css]=await Promise.all(["app/care/CareSpaceSelection.tsx","app/care/CareWorkspace.tsx","app/care/DesktopNavigation.tsx","tests/preview.tsx","app/care/workspace-selection.css"].map(read));
-  assert.match(selection,/<ul className="anx-workspaces-grid"/);
-  assert.match(selection,/<button type="button" className="anx-workspace-card"[^>]*onClick=\{\(\)=>onEnter\(profile\)\}/);
+  const [selection,workspace,nav,preview,css]=await Promise.all(["app/care/CareSpaceSelection.tsx","app/care/CareWorkspace.tsx","app/care/DesktopNavigation.tsx","tests/preview.tsx","app/care/workspace-home.css"].map(read));
+  assert.match(selection,/aria-expanded=\{expanded\}[\s\S]*aria-controls=\{groupId\}/);
+  assert.match(selection,/type="radio"[\s\S]*onChange=\{\(\) => setChoice\(item.id\)\}/);
+  assert.equal(selection.match(/onEnter\(/g)?.length,1);
+  assert.match(selection,/space-enter" disabled=\{disabled \|\| !profile\}[\s\S]*if \(profile && !disabled\) onEnter\(profile\)/);
+  assert.match(selection,/onClick=\{onJoin\}/);
+  assert.match(selection,/onClick=\{onCreate\}/);
   assert.doesNotMatch(selection,/DemoLabel|img|anx-directory|選擇要查看的照護空間/);
-  assert.match(selection,/contexts\[profile.id\]\?\.user_id===userId/);
+  assert.match(selection,/contexts\[item.id\]\?\.user_id === userId/);
   assert.match(preview,/care-preview-banner[^\n]+DEMO[^\n]+請勿輸入真實個資/);
   assert.match(workspace,/inSpace\?<AppNavigation[^\n]+:<AccountNavigation/);
   assert.match(nav,/hasSpace\?desktopNavigation[^\n]+:accountNavigation/);
-  assert.match(css,/repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css,/repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.space-option:has\(:focus-visible\)/);
+  assert.match(css,/\.space-option:has\(:checked\)/);
 });

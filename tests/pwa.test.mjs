@@ -115,7 +115,13 @@ test("build stamps change with app content and only explicit PWA assets are emit
   assert.doesNotMatch(first.find(file => file.fileName === "sw.js").source, /__ANXIN_BUILD__/);
   const headers = await read("netlify.toml");
   assert.match(headers, /Cache-Control = "no-store"/);
-  assert.doesNotMatch(headers, /SUPABASE_URL\s*=|SUPABASE_PUBLISHABLE_KEY\s*=/);
+  // The production site declares its public client configuration. Never allow privileged keys.
+  assert.doesNotMatch(headers, /sb_secret_|service_role|SUPABASE_SECRET_KEY|OPENAI_API_KEY/i);
+  for (const entry of headers.matchAll(/^\s*(SUPABASE_\w+)\s*=\s*(.+)$/gm)) {
+    assert.ok(["SUPABASE_URL","SUPABASE_PUBLISHABLE_KEY"].includes(entry[1]));
+    assert.match(entry[2], entry[1] === "SUPABASE_URL" ? /^"https:\/\/[a-z0-9]+\.supabase\.co"$/ : /^"sb_publishable_[\w-]+"$/);
+  }
+  assert.doesNotMatch(await read("vite.review.config.ts"), /SUPABASE_|\.supabase\.co/);
 });
 
 test("compatibility rules preserve theme, zoom and desktop layout while accommodating keyboard and safe area", async () => {

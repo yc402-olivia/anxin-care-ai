@@ -267,3 +267,49 @@
 @media (prefers-reduced-motion:reduce) {
   .anx-app .care-dialog[open] { animation:none; }
 }
+
+/* Care-space actions only. The account picker keeps its three-item bar. */
+.anx-app .anx-bottom-navigation button.anx-nav-add {
+  font-weight:720; gap:3px; color:var(--priority-accent);
+}
+.anx-app .anx-bottom-navigation button.anx-nav-add > span {
+  width:40px; height:40px; margin-top:-12px;
+  box-shadow:0 0 0 4px var(--nav-surface);
+}
+.anx-app .anx-bottom-navigation .anx-nav-add:active:not(:disabled) > span { background:var(--nav-active); }
+.anx-app .anx-quick-sheet[open] .anx-quick-subject {
+  margin:0 0 16px; font-size:.94rem; line-height:1.5; color:var(--muted); overflow-wrap:anywhere;
+}
+.anx-app .anx-quick-subject strong { color:var(--ink); }
+.anx-app .anx-quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.anx-app .anx-quick-grid > button {
+  display:flex; align-items:center; gap:10px; text-align:left; padding:12px;
+  min-height:56px; font-size:1rem; font-weight:650; line-height:1.4;
+  background:var(--surface-subtle); border:1px solid var(--border); border-radius:16px;
+  cursor:pointer; color:var(--ink);
+}
+.anx-app .anx-quick-grid > button > span {
+  display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:12px;
+  background:var(--mint-icon); color:var(--mint-text);
+}
+.anx-app .anx-quick-grid > button:is([data-action="food"],[data-action="body"]) > span {
+  background:var(--peach-icon); color:var(--peach-text);
+}
+.anx-app .anx-quick-grid > button:is([data-action="activity"],[data-action="other"]) > span {
+  background:var(--blue-icon); color:var(--blue-text);
+}
+.anx-app .anx-quick-grid > button[data-action="emotion"] > span {
+  background:var(--violet-icon); color:var(--violet-text);
+}
+.anx-app .anx-quick-grid > button > .anx-icon { margin-left:auto; width:18px; }
+.anx-app .anx-quick-grid > button:is(:hover,:active) { background:var(--mint-surface); border-color:var(--brand-primary); }
+.anx-app .anx-quick-grid + .care-text-button { display:flex; align-items:center; min-height:48px; margin-top:10px; }
+@media (max-width:370px) {
+  .anx-app .anx-quick-grid > button[data-action] { flex-direction:column; gap:6px; padding:10px 4px; text-align:center; }
+}
+@media (min-width:701px) {
+  .anx-app .care-dialog.anx-quick-sheet[open] {
+    position:fixed; inset:auto 0 0; margin:0 auto; width:min(100%,540px); max-height:90dvh;
+    border-radius:24px 24px 0 0; padding-bottom:env(safe-area-inset-bottom);
+  }
+}

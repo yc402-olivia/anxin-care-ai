@@ -12,10 +12,11 @@ export function CareEmpty({ title, text, children }: { title: string; text?: str
 }
 
 /** Native modal keeps keyboard focus inside and restores it when closed. */
-export function CareDialog({ title, closeLabel, onClose, busy = false, children, className = "" }: {
-  title: string; closeLabel: string; onClose: () => void; busy?: boolean; children: ReactNode; className?: string;
+export function CareDialog({ title, closeLabel, onClose, busy = false, children, className = "", dismissible = false }: {
+  dismissible?: boolean; title: string; closeLabel: string; onClose: () => void; busy?: boolean; children: ReactNode; className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const swipe = useRef<number|null>(null);
   const titleId = useId();
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
@@ -41,11 +42,18 @@ export function CareDialog({ title, closeLabel, onClose, busy = false, children,
       });
     }) : null;
     observer?.observe(dialog,{childList:true,subtree:true});
+    const outside = (event: MouseEvent) => {
+      if(!dismissible || event.target!==dialog)return;
+      const rect=dialog.getBoundingClientRect();
+      if(event.clientY<rect.top||event.clientY>rect.bottom||event.clientX<rect.left||event.clientX>rect.right)close.current();
+    };
+    dialog.addEventListener("click",outside);
     const closed = () => close.current();
     dialog.addEventListener("close", closed);
     return () => {
       observer?.disconnect();
       cancelAnimationFrame(alertFrame);
+      dialog.removeEventListener("click",outside);
       dialog.removeEventListener("close", closed);
       dialog.close();
       // On unmount the browser may already have lost the modal’s native focus origin.
@@ -53,10 +61,12 @@ export function CareDialog({ title, closeLabel, onClose, busy = false, children,
         if (opener instanceof HTMLElement && opener.isConnected && document.activeElement === document.body) opener.focus();
       });
     };
-  }, []);
+  }, [dismissible]);
   return (
     <dialog ref={ref} className={`care-dialog ${className}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
-      <header><h2 id={titleId}>{title}</h2><button type="button" className="care-icon-button" aria-label={closeLabel} onClick={onClose} disabled={busy}><X size={20} aria-hidden="true"/></button></header>
+      <header onTouchStart={event=>{if(dismissible)swipe.current=event.touches[0].clientY;}}
+        onTouchEnd={event=>{if(!busy&&swipe.current!==null&&event.changedTouches[0].clientY-swipe.current>72)onClose();swipe.current=null;}}>
+        <h2 id={titleId}>{title}</h2><button type="button" className="care-icon-button" aria-label={closeLabel} onClick={onClose} disabled={busy}><X size={20} aria-hidden="true"/></button></header>
       <div className="care-dialog-body">{children}</div>
     </dialog>
   );

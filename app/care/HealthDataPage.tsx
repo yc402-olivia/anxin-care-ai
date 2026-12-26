@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { AppIcon, DemoLabel } from "./AppDesign";
+import { AppIcon } from "./AppDesign";
 import { CareDialog } from "./components";
 import { MeasurementSummary } from "./MeasurementSummary";
 import { latestMeasurement } from "./overviewModel";
@@ -36,8 +36,11 @@ export function MeasurementChart({rows,metric,compact=false}:{rows:Measurement[]
   </svg><div className="anx-chart-legend"><span><i />{dual?"收縮壓":metrics[metric].label}</span>{dual&&<span><i className="is-blue" />舒張壓</span>}</div></div>
   <details className="anx-chart-table"><summary>查看數據表</summary><table><caption>折線是每日平均，標記是原始量測。共 {series.count} 筆，統計以 {metrics[metric].unit} 計算。</caption><thead><tr><th scope="col">量測時間與原始讀值</th></tr></thead><tbody>{series.samples.map(item=><tr key={item.row.id}><td>{reading(item.row)}</td></tr>)}</tbody></table></details></>;
 }
-export const healthMetrics=Object.keys(metrics) as Metric[];
-export function HealthDataPage({ service, profile, context, initialMetric="blood_pressure",initialItem }: {service:CareAppService;profile:string;context:SpaceContext|null;initialMetric?:Metric;initialItem?:string}) {
+export const primaryMetrics:Metric[]=["blood_pressure","blood_glucose","pulse","temperature"];
+export const extraMetrics:Metric[]=["oxygen_saturation","weight","respiratory_rate"];
+export const healthMetrics=[...primaryMetrics,...extraMetrics];
+export function HealthDataPage({ measurementRevision=0, service, profile, context, initialMetric="blood_pressure",initialItem }: {measurementRevision?:number;service:CareAppService;profile:string;context:SpaceContext|null;initialMetric?:Metric;initialItem?:string}) {
+  const [expanded,setExpanded]=useState(extraMetrics.includes(initialMetric));
   const [metric,setMetric]=useState<Metric>(initialMetric),[rows,setRows]=useState<Measurement[]>([]),[status,setStatus]=useState("loading"),[error,setError]=useState(""),[reload,setReload]=useState(0),[editor,setEditor]=useState(false),[notice,setNotice]=useState("");
   const [target,setTarget]=useState(initialItem);
   const [entryBusy,setEntryBusy]=useState(false);
@@ -49,19 +52,19 @@ export function HealthDataPage({ service, profile, context, initialMetric="blood
       if(!cancelled){setRows(eligibleMeasurements(data,profile).filter(row=>row.measurement_type===metric));setStatus("ready");}
     }).catch(err=>{if(!cancelled){setError(err instanceof Error?err.message:"無法讀取量測。");setStatus("error");}});
     return()=>{cancelled=true;};
-  },[service,profile,metric,reload]);
+  },[service,profile,metric,reload,measurementRevision]);
   const retry=()=>{setStatus("loading");setError("");setReload(x=>x+1);};
   const latest=latestMeasurement(rows,profile,metric),series=measurementSeries(rows,metric);
   const unit=metric==="pulse"?"次/分":metrics[metric].unit;
   return <section className="anx-health-page" data-metric={metric}>
-    <div className="anx-metric-tabs" role="group" aria-label="健康指標">{healthMetrics.map(key=><button type="button" key={key} data-metric={key} aria-pressed={metric===key} onClick={()=>{if(key===metric)return;setStatus("loading");setError("");setMetric(key);setTarget(undefined);setNotice("");writeCareRoute({view:"health",space:profile,metric:key},true);}}><AppIcon name={key==="blood_pressure"?"heart":key==="weight"?"chart":"activity"}/>{metrics[key].label}</button>)}</div>
-    {service.mode==="demo"&&<DemoLabel />}
+    <div className="anx-metric-tabs" role="group" aria-label="健康指標">{(expanded?healthMetrics:primaryMetrics).map(key=><button type="button" key={key} data-metric={key} aria-pressed={metric===key} onClick={()=>{if(key===metric)return;setStatus("loading");setError("");setMetric(key);setTarget(undefined);setNotice("");writeCareRoute({view:"health",space:profile,metric:key},true);}}><AppIcon name={key==="blood_pressure"?"heart":key==="weight"?"chart":"activity"}/>{metrics[key].label}</button>)}</div>
+    <button type="button" className="care-text-button family-expand" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?"收合量測項目":"更多量測"}</button>
     <div className="anx-health-layout"><div className="anx-health-reading-column"><section className="anx-panel anx-latest-measure" aria-labelledby="anx-latest-measure-title">
       <div className="anx-panel-heading"><div className="anx-measure-heading"><span className="anx-measure-symbol"><AppIcon name={metric==="blood_pressure"?"heart":metric==="weight"?"chart":"activity"}/></span><h2 id="anx-latest-measure-title">最近 7 天最新量測</h2></div></div>
       {notice&&<p role="status" className="care-notice">{notice}</p>}
       {status==="loading"?<p role="status">正在讀取健康數據…</p>:error?<div role="alert"><p>{error}</p><button type="button" className="care-text-button" onClick={retry}>重新讀取</button></div>:<>
         <MeasurementSummary row={latest} unit={unit} />
-        {!latest&&<p className="anx-form-help">最近 7 天沒有{metrics[metric].label}紀錄。{context?.can_contribute?"可新增一筆量測。":""}</p>}
+        {!latest&&<p className="anx-form-help">最近 7 天沒有{metrics[metric].label}紀錄。{context?.can_contribute?"點「新增量測紀錄」，填入量測時間和讀值。":""}</p>}
       </>}
       {context?.can_contribute&&<button type="button" className="care-button anx-measure-add" onClick={()=>setEditor(true)}><AppIcon name="plus" />新增量測紀錄</button>}
     </section><details className="anx-health-references"><summary>參考範圍說明</summary><p>{metrics[metric].reference}</p><p>一般參考不等於個人照護目標。自動提示僅在符合情境的合成預覽中測試，尚待醫療專業審核。</p><ul>{metrics[metric].sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.organization} · {source.version}</a></li>)}</ul></details></div>

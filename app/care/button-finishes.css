@@ -1,0 +1,95 @@
+/* Paint only: no changes to hit areas, typography, card or navigation layout. */
+:is(.anx-app, .auth-shell) {
+  --btn-fill: #355f54;
+  --btn-hover: #274a40;
+  --btn-ink: #355f54;
+  --btn-paper: #fffefa;
+  --btn-soft: #edf3ef;
+  --btn-edge: #71998a;
+  --btn-archive: #8b4029;
+  --btn-warm: #fcf0e6;
+}
+[data-theme="dark"] :is(.anx-app, .auth-shell) {
+  --btn-fill: #366958;
+  --btn-hover: #417561;
+  --btn-ink: #bde8d9;
+  --btn-paper: #192932;
+  --btn-soft: #274a40;
+  --btn-edge: #87ab9e;
+  --btn-archive: #ffceb1;
+  --btn-warm: #453630;
+}
+
+:is(.anx-app, .auth-shell) :is(.care-button:not(.care-button-secondary), .anx-voice-cta, .login-form button) {
+  background: var(--btn-fill);
+  color: white;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 #ffffff1a, 0 2px 4px #203d3414;
+}
+:is(.anx-app, .auth-shell) :is(.care-button:not(.care-button-secondary), .anx-voice-cta, .login-form button):hover:not(:disabled) {
+  background: var(--btn-hover);
+}
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .care-button {
+  background: var(--btn-fill);
+  color: white;
+  border-color: #a6cdbf;
+  border-radius: 12px;
+}
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .care-button:hover:not(:disabled) {
+  background: var(--btn-hover);
+  color: white;
+  border-color: white;
+}
+:is(.anx-app, .auth-shell) :is(.care-button-secondary, .anx-soft-button),
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .anx-soft-button {
+  color: var(--btn-ink);
+  background: var(--btn-paper);
+  border-color: var(--btn-edge);
+  border-radius: 12px;
+}
+.anx-app :is(.care-button-secondary, .anx-soft-button):hover:not(:disabled),
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .anx-soft-button:hover:not(:disabled) {
+  background: var(--btn-soft);
+  color: var(--btn-ink);
+  border-color: var(--btn-ink);
+}
+:is(.anx-app, .auth-shell) :is(.anx-icon-button, .care-icon-button) {
+  color: var(--btn-ink);
+  border-radius: 50%;
+  background: var(--btn-paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn-edge) 42%, transparent);
+}
+:is(.anx-app, .auth-shell) :is(.anx-icon-button, .care-icon-button):hover:not(:disabled) {
+  background: var(--btn-soft);
+  box-shadow: inset 0 0 0 1px var(--btn-edge);
+}
+.anx-app .care-text-button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.anx-app .care-person-actions .care-text-button,
+.anx-app .care-confirm-text ~ .care-form-actions .care-button:not(.care-button-secondary) {
+  color: var(--btn-archive);
+  background: var(--btn-warm);
+  box-shadow: inset 0 0 0 1px #e9ac83;
+}
+.anx-app .care-person-actions .care-text-button:hover:not(:disabled),
+.anx-app .care-confirm-text ~ .care-form-actions .care-button:not(.care-button-secondary):hover:not(:disabled) {
+  background: #873d28;
+  color: white;
+}
+:is(.anx-app, .auth-shell) :is(.care-button, .anx-soft-button, .anx-icon-button, .care-icon-button, .care-text-button, .anx-voice-cta, .login-form button) {
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+}
+:is(.anx-app, .auth-shell) :is(.care-button, .anx-soft-button, .anx-icon-button, .care-icon-button, .care-text-button, .anx-voice-cta, .login-form button):focus-visible {
+  outline: 3px solid var(--btn-ink);
+  outline-offset: 3px;
+}
+:is(.anx-app, .auth-shell) :is(.care-button, .anx-soft-button, .anx-icon-button, .care-icon-button, .care-text-button, .anx-voice-cta, .login-form button):active:not(:disabled) {
+  filter: brightness(.88);
+}
+:is(.anx-app, .auth-shell) :is(.care-button, .anx-soft-button, .anx-icon-button, .care-icon-button, .care-text-button, .anx-voice-cta, .login-form button):disabled {
+  opacity: .55;
+  box-shadow: none;
+  cursor: not-allowed;
+}

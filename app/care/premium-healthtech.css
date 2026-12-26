@@ -204,7 +204,7 @@
   .anx-app .anx-bottom-navigation button { color:var(--nav-text); min-height:54px; border-radius:26px; font-size:.72rem; gap:3px; padding:3px 1px; }
   .anx-app .anx-bottom-navigation button > span { width:30px; height:30px; border-radius:50%; }
   .anx-app .anx-bottom-navigation button[aria-current="page"] { background:var(--nav-active); color:var(--nav-active-text); font-weight:710; }
-  .anx-app .anx-bottom-navigation .anx-nav-ai > span { background:var(--priority-accent); color:var(--nav-active-text); }
+  .anx-app .anx-bottom-navigation .anx-nav-add > span { background:var(--priority-accent); color:var(--nav-active-text); }
   .anx-app .anx-bottom-navigation button:focus-visible { outline:2px solid var(--priority-accent); outline-offset:1px; }
   .anx-app[data-text-size="large"] .anx-bottom-navigation button { font-size:.84rem; }
   html[data-app-keyboard="open"] .anx-bottom-navigation { visibility:hidden; }

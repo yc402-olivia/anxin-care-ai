@@ -1,0 +1,126 @@
+/* Family care workspace: keep the account chooser and login independent. */
+.anx-app .family-recipient,.family-subject { display:flex; align-items:center; gap:12px; text-align:left; min-width:0; min-height:48px; padding:0; color:var(--ink); }
+.anx-app button.family-recipient { background:none; border:0; cursor:pointer; }
+.family-mark { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:var(--mint-text); background:var(--mint-icon); font-size:1.15rem; font-weight:700; }
+.family-recipient > span:last-child { min-width:0; }
+.family-recipient strong { display:flex; align-items:center; gap:6px; font-size:1.2rem; line-height:1.3; overflow-wrap:anywhere; }
+.family-recipient small,.family-subject small,.family-list small { display:block; color:var(--secondary-text); font-size:.84rem; }
+.family-recipient svg { flex:none; color:var(--brand-primary); }
+.anx-app .anx-bottom-navigation button.anx-nav-add > span { width:56px; height:56px; margin-top:-29px; box-shadow:0 0 0 5px var(--nav-surface); }
+.anx-app .anx-nav-add .anx-icon { width:30px; height:30px; }
+.anx-app .anx-bottom-navigation button.anx-nav-add { font-weight:700; }
+.anx-app .anx-quick-sheet[open]::before { content:""; display:block; width:40px; height:5px; border-radius:8px; margin:10px auto 0; background:var(--control-line); flex:none; }
+.family-subject { margin-bottom:14px; overflow-wrap:anywhere; }
+.family-subject .family-mark { width:36px; height:36px; font-size:1rem; }
+.family-subject button { margin-left:auto; display:flex; align-items:center; min-height:48px; white-space:nowrap; }
+.family-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 6px; padding-block:2px 8px; }
+.family-actions button { background:none; border:0; color:var(--ink); display:grid; justify-items:center; gap:8px; padding:6px; font-size:1rem; font-weight:650; border-radius:16px; }
+.family-actions button span,.family-symbol { background:var(--mint-surface); color:var(--mint-text); display:grid; place-items:center; width:58px; height:58px; border-radius:20px; }
+.family-actions button span svg { width:27px; height:27px; }
+:is(.family-actions button[data-tone=food] span,.family-symbol[data-tone=food]) { background:var(--peach-surface); color:var(--peach-text); }
+:is(.family-actions button[data-tone=medication] span,.family-symbol[data-tone=medication]) { background:var(--violet-surface); color:var(--violet-text); }
+:is(.family-actions button[data-tone=sleep] span,.family-symbol[data-tone=sleep]) { background:var(--blue-surface); color:var(--blue-text); }
+:is(.family-actions button[data-tone=health] span,.family-symbol[data-tone=health]) { background:var(--rose-surface); color:var(--rose-text); }
+:is(.family-actions button[data-tone=other] span,.family-symbol[data-tone=other]) { background:var(--surface-subtle); color:var(--secondary-text); }
+.family-actions button:is(:hover,:active),.family-list button:hover,.family-log li a:hover { background:var(--surface-subtle); }
+.family-day,.family-brief,.family-account { display:grid; gap:16px; align-items:start; min-width:0; grid-template-columns:minmax(0,1fr); }
+.family-day { max-width:1120px; margin-inline:auto; }
+.family-account,.family-day:not(:has(.family-brief)) { max-width:780px; margin-inline:auto; }
+.anx-app :is(.family-day,.family-account) h2 { margin:0; font-size:1.1rem; font-weight:720; }
+.family-lead,.family-attention,.family-log,.family-list { background:var(--primary-surface); padding:18px; border-radius:22px; box-shadow:var(--panel-shadow); min-width:0; overflow-wrap:anywhere; }
+.family-lead { padding:20px; background:var(--priority-surface); color:var(--priority-text); }
+.family-lead > div,.family-row,.family-lead span,.family-row a,.family-visit,.family-date,.family-filters,.anx-app .family-agenda-tools { display:flex; align-items:center; gap:8px; }
+.family-lead > div,.family-row { justify-content:space-between; }
+.family-lead span,.family-lead small { font-size:.84rem; color:var(--priority-muted); }
+.family-lead span svg { width:17px; height:17px; color:var(--priority-accent); }
+.anx-app .family-lead h2 { color:inherit; font-size:1.26rem; font-weight:640; line-height:1.55; margin:16px 0 20px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.family-stats { padding-top:16px; border-top:1px solid var(--priority-line); }
+.family-stats strong { display:block; font-size:1.04rem; margin-top:6px; }
+.family-attention { padding-block:10px; }
+.family-row { min-height:48px; flex-wrap:wrap; }
+.family-row > div { flex:1; min-width:100px; }
+.family-row strong { display:block; font-size:1rem; }
+.family-row small,.family-log small,.family-attention p,.family-empty { display:block; color:var(--secondary-text); font-size:.86rem; line-height:1.6; }
+.family-row a,.family-visit,.anx-app .family-agenda-tools a,.family-date > button,.family-expand { font-size:.9rem; font-weight:650; color:var(--brand-primary); min-height:48px; text-decoration:none; }
+.family-row a svg,.family-log a > svg { width:16px; height:16px; }
+.family-attention summary,.family-disclosure > summary { cursor:pointer; min-height:48px; line-height:1.5; padding:12px 0; font-weight:600; }
+.family-attention summary { color:var(--brand-primary); font-size:.9rem; }
+.family-attention p { margin:4px 0; }
+.family-log { padding-block:10px; }
+.family-log ol { list-style:none; margin:0; padding:0; }
+.family-log li+li,.family-list > *+* { border-top:1px solid var(--border); }
+.family-log li a { display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; gap:10px; align-items:center; color:var(--ink); text-decoration:none; padding:14px 0; min-height:72px; }
+.family-log li strong { display:block; font-size:1rem; line-height:1.5; font-weight:600; }
+.family-clock { text-align:center; font-size:.85rem; font-weight:650; font-variant-numeric:tabular-nums; }
+.family-symbol { width:36px; height:36px; border-radius:13px; }
+.family-log li a > svg { color:var(--muted-text); }
+.family-log li p { margin:0; }
+.family-log .anx-measure-meta { display:none; }
+.family-empty { padding:24px 0; text-align:center; }
+.family-date .anx-date-picker { flex:1; min-width:0; margin:0; }
+.family-date > button,.family-filters button { border:0; background:var(--primary-surface); padding-inline:14px; border-radius:18px; }
+.family-filters { flex-wrap:wrap; gap:6px; padding:3px; }
+.family-filters button { white-space:nowrap; color:var(--secondary-text); font-size:.95rem; font-weight:620; min-height:48px; border-radius:24px; }
+.family-filters button[aria-pressed=true] { background:var(--brand-primary); color:var(--action-text); }
+.family-list { padding:0 16px; }
+.anx-app .family-list > button { display:flex; align-items:center; gap:13px; min-height:56px; width:100%; text-align:left; color:var(--ink); background:transparent; border:0; font-size:1rem; font-weight:600; padding:10px 0; }
+.anx-app .family-list > *+* { border-top:1px solid var(--border); }
+.family-list > button svg:first-child { color:var(--brand-primary); }
+.family-list > button svg:last-child { width:17px; margin-left:auto; color:var(--muted-text); }
+.family-list .care-settings-controls { padding-block:14px; }
+.family-account h2:not(:first-child) { margin-top:8px; }
+.family-period > h3 { color:var(--secondary-text); font-size:.94rem; margin:16px 0 6px; }
+.anx-app .family-agenda-tools { flex-wrap:wrap; align-items:flex-end; }
+.anx-app .family-agenda-tools .care-field { min-width:120px; flex:1; }
+.anx-app .family-agenda-tools a { display:inline-flex; align-items:center; gap:4px; }
+.anx-app .family-agenda-tools button { min-height:48px; padding-inline:12px; }
+.anx-app .family-disclosure { min-width:0; }
+.anx-app .family-disclosure[open] > summary { color:var(--brand-primary); }
+.anx-app :is(.family-actions,.family-log,.family-list,.family-day,.family-agenda-tools) :is(button,a):not(:disabled) { cursor:pointer; }
+.anx-app :is(.family-actions,.family-log,.family-list,.family-day,.family-agenda-tools) :focus-visible { outline:3px solid var(--focus); outline-offset:1px; }
+@media(max-width:1023px) {
+ .anx-app:has(.anx-nav-add) { padding-bottom:calc(122px + env(safe-area-inset-bottom)); }
+ .anx-app .anx-header:has(.family-recipient) { display:flex; justify-content:space-between; }
+ .anx-app .anx-header .anx-top-context { display:none; }
+ .anx-app .anx-header > .family-recipient { display:flex; }
+ .anx-app .anx-header .anx-mobile-header-tools { display:flex; }
+}
+@media(min-width:1024px) {
+ .anx-app .anx-header > .family-recipient { display:none; }
+ .family-day:has(.family-brief) { grid-template-columns:minmax(300px, .85fr) minmax(0,1.2fr); gap:24px; }
+ .family-day > :is(.care-notice, [role=status]) { grid-column:1/-1; }
+ .family-lead,.family-attention,.family-log { padding-inline:24px; }
+}
+@media(max-width:390px) {
+ .family-lead,.family-attention,.family-log { padding-inline:14px; }
+ .family-log li a { gap:7px; }
+ .family-stats span { gap:3px; }
+ .family-date .anx-date-picker { gap:0; }
+ .family-date > button { padding-inline:8px; }
+}
+.anx-app[data-text-size=large] :is(.family-log li strong,.family-list > button,.family-actions button,.family-stats strong) { font-size:1.15rem; }
+.anx-app[data-text-size=large] .family-stats { flex-wrap:wrap; }
+.anx-app .care-profile-management .care-management-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.anx-app .care-profile-management .family-disclosure { background:var(--primary-surface); border:1px solid var(--border); border-radius:16px; padding:4px 16px; }
+.anx-app .care-profile-management .family-disclosure[open] { padding-bottom:16px; }
+.anx-app .care-profile-management .family-disclosure .care-card { margin:0; padding:0; border:0; box-shadow:none; }
+.anx-app .care-profile-management .family-disclosure:not([data-team]) > .care-card:only-of-type > h2:first-child { font-size:1rem; }
+.anx-app .care-profile-management [data-team] summary { scroll-margin-top:110px; }
+.anx-app .care-profile-management :is(input,textarea,select) { min-width:0; max-width:100%; }
+.anx-app .family-agenda-tools button { white-space:nowrap; flex-shrink:0; }
+.anx-app .family-agenda-tools input { max-width:100%; width:100%; min-width:0; }
+.anx-app .family-agenda-tools .care-field { min-width:178px; }
+.anx-app[data-screen=members] .anx-legacy-details { margin-block:12px 24px; }
+.anx-app[data-screen=members] .anx-member-page details > summary { font-size:.875rem; color:var(--secondary-text); padding-block:10px; cursor:pointer; }
+@media(max-width:540px) {
+ .anx-app .anx-schedule-tools .family-agenda-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; }
+ .anx-app .family-agenda-tools .care-field { grid-column:1/-1; grid-row:1; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+ .anx-app .family-agenda-tools .care-field > span { flex-shrink:0; }
+ .anx-app .family-agenda-tools .care-field > input { flex:1; max-width:220px; }
+ .anx-app .family-agenda-tools > button { grid-column:2; }
+ .family-filters button { min-width:48px; padding-inline:10px; flex:auto; }
+}
+@media(max-width:365px) {
+ .anx-app .family-agenda-tools .care-field { display:grid; grid-template-columns:minmax(0,1fr); }
+ .anx-app .family-agenda-tools .care-field > input { max-width:none; }
+}
