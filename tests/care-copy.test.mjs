@@ -22,6 +22,6 @@ test("profile UI removes requested descriptions without renaming backend fields"
   assert.match(source, /elderly_profile_id/);
   // Overview and space selection own their respective titles; management keeps guidance.
   assert.match(source, /tab !== "home" && tab !== "spaces" && <div className="care-page-heading"/);
-  assert.match(source, /tab === "spaces" && !addingSpace && <CareSpaceHeader/);
+  assert.match(source, /tab === "spaces" && <CareSpaceHeader prompt=/);
   assert.doesNotMatch(source, /只需要填寫姓名或暱稱|把家人的重要資訊放在一起/);
 });

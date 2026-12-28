@@ -1,133 +1,103 @@
-/* Account entry only. Keep the account shell, notices and fixed navigation intact. */
+/* Account-level workspace entry only. Uses the established HealthTech palette;
+   no other workspace page, data or permission behavior is changed. */
 .anx-app[data-screen="spaces"] .care-content[data-view="spaces"] {
-  max-width: 560px;
-  padding: clamp(14px, 3vh, 34px) 28px 32px;
-  min-height: calc(100svh - 110px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  max-width:1360px; padding:clamp(18px,3.4vw,46px) clamp(16px,3.4vw,48px) 36px;
 }
-[data-view="spaces"] .space-welcome {
-  text-align: center;
-  margin-bottom: 24px;
+.anx-app[data-screen="spaces"] .anx-workspaces-heading {
+  display:flex; flex-direction:row; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+  gap:18px 24px; padding:clamp(22px,3.2vw,36px); margin:0 0 22px;
+  border:1px solid var(--priority-line); border-radius:24px; background:var(--priority-surface);
+  color:var(--priority-text); box-shadow:var(--panel-shadow);
 }
-.space-welcome .anx-logo-symbol {
-  width: 66px; height: 66px; padding: 12px;
-  background: var(--paper); border: 1px solid var(--line);
-  box-shadow: var(--panel-shadow); border-radius: 19px;
+.anx-app[data-screen="spaces"] .anx-workspaces-title { display:grid; gap:10px; min-width:0; }
+.anx-app[data-screen="spaces"] .anx-workspaces-title h1 {
+  color:var(--priority-text); font-size:clamp(1.75rem,3.25vw,2.35rem);
+  font-weight:730; letter-spacing:-.045em; line-height:1.15; margin:0; overflow-wrap:anywhere;
 }
-.space-welcome p, .space-hint {
-  margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6;
-  text-wrap: balance;
+.anx-app[data-screen="spaces"] .anx-workspaces-title h1:focus-visible { outline:2px solid var(--priority-accent); outline-offset:5px; border-radius:5px; }
+.anx-app[data-screen="spaces"] .anx-workspaces-count {
+  display:flex; align-items:baseline; gap:5px; margin:0; color:var(--priority-muted); font-size:.9rem; line-height:1.35;
 }
-.space-welcome .space-eyebrow {
-  margin: 16px 0 6px; font-size: .72rem; font-weight: 730;
-  color: var(--brand-primary); letter-spacing: .18em;
+.anx-app[data-screen="spaces"] .anx-workspaces-count strong { font-size:1.65rem; color:var(--priority-text); font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.045em; line-height:1; }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions button {
+  min-height:48px; display:inline-flex; justify-content:center; gap:8px; min-width:0;
+  padding:10px 17px; font-size:.95rem; border:1px solid var(--priority-line); border-radius:14px; box-shadow:none;
 }
-.space-welcome h1 {
-  margin: 0 0 8px; color: var(--ink); line-height: 1.35;
-  font-size: clamp(1.35rem, 4vw, 1.95rem); font-weight: 740; letter-spacing: -.035em;
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .anx-soft-button { background:var(--priority-inset); color:var(--priority-text); }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .anx-soft-button:hover:not(:disabled) { border-color:var(--priority-accent); background:var(--priority-surface); color:var(--priority-text); }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .care-button { background:var(--priority-accent); color:var(--nav-active-text); border-color:transparent; }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions .care-button:hover:not(:disabled) { background:var(--priority-text); color:var(--nav-active-text); }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions button:disabled { opacity:.65; }
+.anx-app[data-screen="spaces"] .anx-workspaces-actions button:focus-visible { outline:2px solid var(--priority-text); outline-offset:3px; }
+.anx-app[data-screen="spaces"] .anx-workspaces-grid { gap:16px; }
+.anx-app[data-screen="spaces"] .anx-workspace-card {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:18px;
+  padding:20px; min-height:188px; border:1px solid var(--line); border-radius:21px;
+  background:var(--paper); box-shadow:var(--panel-shadow); text-align:start;
 }
-.space-picker {
-  min-width: 0; padding: 24px 26px 14px;
-  background: var(--paper); border: 1px solid var(--line);
-  border-radius: var(--radius-card); box-shadow: var(--panel-shadow);
+.anx-app[data-screen="spaces"] .anx-workspace-card-top { display:flex; align-items:center; justify-content:space-between; gap:9px; min-width:0; }
+.anx-app[data-screen="spaces"] .anx-workspace-symbol { width:48px; height:48px; flex:none; border-radius:16px; }
+.anx-app[data-screen="spaces"] .anx-workspace-symbol svg { width:23px; height:23px; }
+.anx-app[data-screen="spaces"] .anx-workspace-role { min-width:0; }
+.anx-app[data-screen="spaces"] .anx-workspace-role .anx-role { white-space:normal; border-radius:999px; font-size:.78rem; padding:5px 9px; }
+.anx-app[data-screen="spaces"] .anx-workspace-card-copy { display:grid; min-width:0; gap:4px; }
+.anx-app[data-screen="spaces"] .anx-workspace-card-copy strong { color:var(--ink); font-size:1.42rem; font-weight:710; line-height:1.3; letter-spacing:-.035em; overflow-wrap:anywhere; }
+.anx-app[data-screen="spaces"] .anx-workspace-card-enter {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-top:auto; padding-top:12px; border-top:1px solid var(--line);
+  color:var(--muted); font-size:.85rem; font-weight:620; line-height:1.3;
 }
-.space-picker h2 {
-  margin: 0 0 12px; font-size: 1rem; font-weight: 700; line-height: 1.45;
-  color: var(--ink);
+.anx-app[data-screen="spaces"] .anx-workspace-card-enter .anx-workspace-arrow {
+  width:29px; height:29px; flex:none; padding:6px; border-radius:50%;
+  color:var(--space-accent); background:var(--surface-subtle);
 }
-.space-picker :is(.space-current, .space-option) {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0;
-  padding: 10px 14px; border: 1px solid transparent; border-radius: 11px;
-  text-align: start; color: var(--ink); cursor: pointer;
-  transition: background-color .15s, border-color .15s;
+.anx-app[data-screen="spaces"] .anx-workspace-card:hover:not(:disabled) {
+  background:var(--paper); border-color:var(--space-accent);
 }
-.space-picker .space-current {
-  min-height: 58px; background: var(--paper);
-  border-color: var(--control-line); border-radius: var(--radius-control);
-}
-.space-picker strong {
-  min-width: 0; flex: 1; overflow-wrap: anywhere;
-  font-size: 1rem; line-height: 1.4; font-weight: 630;
-}
-.space-picker .anx-role { flex: none; }
-.space-current > svg:first-child, .space-current .space-chevron { color: var(--brand-primary); }
-.space-current .space-chevron { transform: rotate(90deg); }
-.space-current[aria-expanded="true"] { border-color: var(--brand-primary); }
-.space-options {
-  min-inline-size: 0; border: 0; margin: 10px 0 0; padding: 0;
-  max-height: min(36svh, 320px); overflow-y: auto;
-  scroll-padding: 5px;
-}
-.space-options[hidden] { display: none; }
-.space-option {
-  position: relative; min-height: 52px;
-}
-.space-option + .space-option { margin-top: 3px; }
-.space-option input {
-  position: absolute; inset: 0; margin: 0; width: 100%; height: 100%;
-  opacity: 0; cursor: pointer; scroll-margin-block: 6px;
-}
-.space-option > svg { color: var(--muted); }
-.space-option .space-check { visibility: hidden; }
-.space-option:has(:checked) {
-  color: var(--mint-text); background: var(--mint-surface);
-}
-.space-option:has(:checked) > svg { color: var(--brand-primary); visibility: visible; }
-.space-option:has(:checked) .anx-role-administrator { background: var(--paper); }
-.space-option:has(:focus-visible) { outline: 2px solid var(--brand-primary); outline-offset: -3px; }
-.space-welcome h1:focus-visible, .space-picker button:focus-visible {
-  outline: 3px solid var(--brand-primary); outline-offset: 3px;
-}
-.space-picker .space-current:hover:enabled, .space-option:hover:has(:enabled) { border-color: var(--brand-primary); }
-.space-picker .space-current:active:enabled, .space-option:active:has(:enabled) { background: var(--mint-icon); }
-.space-picker .space-enter.care-button {
-  width: 100%; min-height: 52px; margin-top: 18px; gap: 12px; font-size: 1rem;
-}
-.space-enter span { font-size: 1.35em; line-height: 1; }
-.space-actions {
-  display: flex; align-items: center; justify-content: center;
-  gap: 10px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line);
-}
-.space-actions button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 44px; min-width: 0; flex: 1; padding: 6px 4px;
-  color: var(--brand-primary); background: transparent; border: 0; border-radius: 10px;
-  font-size: .92rem; font-weight: 650;
-}
-.space-actions svg { width: 18px; height: 18px; }
-.space-actions button:hover:enabled { background: var(--active-wash); }
-.space-actions button:active:enabled { background: var(--mint-icon); }
-.space-picker button:disabled, .space-option:has(:disabled) { opacity: .55; cursor: not-allowed; }
-.space-empty { color: var(--muted); margin: 16px 0; }
-.space-hint { margin-top: 18px; text-align: center; font-size: .86rem; }
-[data-text-size="large"] .space-picker :is(strong, button, h2) { font-size: 1.1rem; }
-[data-text-size="large"] :is(.space-hint, .space-welcome p:last-child) { font-size: 1rem; }
+.anx-app[data-screen="spaces"] .anx-workspace-card:hover:not(:disabled) .anx-workspace-card-enter { color:var(--space-accent); }
+.anx-app[data-screen="spaces"] .anx-workspace-card:hover:not(:disabled) .anx-workspace-arrow { background:var(--space-tint); }
+.anx-app[data-screen="spaces"] .anx-workspace-card:active:not(:disabled) { background:var(--surface-subtle); transform:none; }
+.anx-app[data-screen="spaces"] .anx-workspace-card:focus-visible { outline:2px solid var(--brand-primary); outline-offset:3px; }
+.anx-app[data-screen="spaces"] .anx-workspaces-empty { min-height:128px; padding:22px; border-radius:20px; }
+.anx-app[data-screen="spaces"][data-text-size="large"] .anx-workspace-card-copy strong { font-size:1.6rem; }
+.anx-app[data-screen="spaces"][data-text-size="large"] .anx-workspace-role .anx-role { font-size:.92rem; }
 
-@media (max-width: 1023px) {
-  .anx-app[data-screen="spaces"] .care-content[data-view="spaces"] {
-    min-height: calc(100svh - 180px); padding: 24px 16px 16px; max-width: 536px;
+@container (min-width:820px) {
+  .anx-app[data-screen="spaces"] .anx-workspaces-grid { gap:20px; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card { min-height:205px; padding:23px; gap:20px; }
+}
+@media (max-width:700px) {
+  .anx-app[data-screen="spaces"] .care-content[data-view="spaces"] { padding:14px 14px 32px; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-heading { padding:19px; gap:17px; border-radius:22px; margin-bottom:16px; align-items:stretch; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-title { width:100%; gap:8px; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-title h1 { font-size:1.6rem; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-count { font-size:.85rem; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-count strong { font-size:1.45rem; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:9px; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-actions button { width:100%; padding-inline:9px; font-size:.9rem; border-radius:13px; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-grid { gap:11px; grid-template-columns:minmax(0,1fr); }
+  .anx-app[data-screen="spaces"] .anx-workspace-card {
+    display:grid; grid-template-columns:48px minmax(0,1fr) 32px; grid-template-rows:auto auto;
+    align-items:center; column-gap:13px; row-gap:5px; min-height:96px; padding:14px; border-radius:19px;
   }
+  .anx-app[data-screen="spaces"] .anx-workspace-card-top { display:contents; }
+  .anx-app[data-screen="spaces"] .anx-workspace-symbol { grid-column:1; grid-row:1 / span 2; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card-copy { grid-column:2; grid-row:1; align-self:end; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card-copy strong { font-size:1.16rem; }
+  .anx-app[data-screen="spaces"] .anx-workspace-role { grid-column:2; grid-row:2; align-self:start; }
+  .anx-app[data-screen="spaces"] .anx-workspace-role .anx-role { font-size:.74rem; padding:3px 8px; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card-enter { grid-column:3; grid-row:1 / span 2; padding:0; margin:0; border:0; justify-content:center; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card-enter > span { display:none; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card-enter .anx-workspace-arrow { width:32px; height:32px; padding:7px; }
 }
-@media (max-width: 540px), (max-height: 810px) {
-  .space-welcome .anx-logo-symbol { width: 54px; height: 54px; padding: 10px; border-radius: 16px; }
-  .space-welcome .space-eyebrow { margin: 10px 0 4px; }
-  [data-view="spaces"] .space-welcome { margin-bottom: 16px; }
-  .space-picker { padding: 18px 16px 10px; }
-  .space-picker :is(.space-current, .space-option) { gap: 9px; padding: 8px 10px; }
-  .space-picker .space-current { min-height: 52px; }
-  .space-option { min-height: 48px; }
-  .space-picker .space-enter.care-button { margin-top: 14px; min-height: 48px; }
-  .space-actions { margin-top: 10px; padding-top: 6px; gap: 4px; }
-  .space-hint { margin-top: 12px; }
+@media (max-width:360px) {
+  .anx-app[data-screen="spaces"] .care-content[data-view="spaces"] { padding-inline:12px; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-heading { padding:16px; }
+  .anx-app[data-screen="spaces"] .anx-workspaces-title h1 { font-size:1.5rem; }
+  .anx-app[data-screen="spaces"] .anx-workspace-card { grid-template-columns:42px minmax(0,1fr) 30px; padding:12px; gap:5px 11px; }
+  .anx-app[data-screen="spaces"] .anx-workspace-symbol { width:42px; height:42px; }
 }
-@media (max-width: 370px) {
-  .anx-app[data-screen="spaces"] .care-content[data-view="spaces"] { padding-inline: 12px; }
-  .space-picker { padding-inline: 12px; }
-  .space-actions button { font-size: .85rem; gap: 4px; }
-  [data-text-size="large"] .space-actions { flex-direction: column; align-items: stretch; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .space-picker :is(.space-current, .space-option) { transition: none; }
+@media (prefers-reduced-motion:reduce) {
+  .anx-app[data-screen="spaces"] .anx-workspace-card { transition:none; }
 }

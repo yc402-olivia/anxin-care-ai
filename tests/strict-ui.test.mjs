@@ -63,20 +63,20 @@ test("schedule details are static on the owner page; only cross-page cards have 
   assert.match(li,/onClick=\{\(\)=>openReport\(item\)\}/);
   assert.match(li,/setEditor\(source\)/);
 });
-test("account picker separates radio selection from explicit entry and keeps demo warnings",async()=>{
+test("portrait buttons enter directly and the separate setup screen keeps both choices",async()=>{
   const read=path=>readFile(new URL(`../${path}`,import.meta.url),"utf8");
-  const [selection,workspace,nav,preview,css]=await Promise.all(["app/care/CareSpaceSelection.tsx","app/care/CareWorkspace.tsx","app/care/DesktopNavigation.tsx","tests/preview.tsx","app/care/workspace-home.css"].map(read));
-  assert.match(selection,/aria-expanded=\{expanded\}[\s\S]*aria-controls=\{groupId\}/);
-  assert.match(selection,/type="radio"[\s\S]*onChange=\{\(\) => setChoice\(item.id\)\}/);
-  assert.equal(selection.match(/onEnter\(/g)?.length,1);
-  assert.match(selection,/space-enter" disabled=\{disabled \|\| !profile\}[\s\S]*if \(profile && !disabled\) onEnter\(profile\)/);
+  const [selection,workspace,nav,preview,css]=await Promise.all(["app/care/CareSpaceSelection.tsx","app/care/CareWorkspace.tsx","app/care/DesktopNavigation.tsx","tests/preview.tsx","app/care/mist-spaces.css"].map(read));
+  assert.doesNotMatch(selection,/type="radio"|space-enter|你要進入哪個照護空間/);
+  assert.match(selection,/className="space-person" disabled=\{disabled\}[\s\S]*onClick=\{\(\)=>onEnter\(profile\)\}/);
+  assert.match(workspace,/switchPage\(addingSpace\?"list":"options"\)/);
+  assert.match(workspace,/spacePage==="care"\?"create":"options"/);
   assert.match(selection,/onClick=\{onJoin\}/);
   assert.match(selection,/onClick=\{onCreate\}/);
   assert.doesNotMatch(selection,/DemoLabel|img|anx-directory|選擇要查看的照護空間/);
-  assert.match(selection,/contexts\[item.id\]\?\.user_id === userId/);
+  assert.match(selection,/contexts\[profile.id\]\?\.user_id===userId/);
   assert.match(preview,/care-preview-banner[^\n]+DEMO[^\n]+請勿輸入真實個資/);
   assert.match(workspace,/inSpace\?<AppNavigation[^\n]+:<AccountNavigation/);
   assert.match(nav,/hasSpace\?desktopNavigation[^\n]+:accountNavigation/);
-  assert.match(css,/\.space-option:has\(:focus-visible\)/);
-  assert.match(css,/\.space-option:has\(:checked\)/);
+  assert.match(css,/\.space-person:is\(:hover,:focus-visible\):enabled \.space-portrait/);
+  assert.match(css,/\[data-screen="spaces"\] > \.anx-sidebar \{ display:none/);
 });

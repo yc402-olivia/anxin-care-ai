@@ -1,32 +1,32 @@
-.auth-shell.mist-login,.anx-app[data-screen="spaces"][data-setup="true"] {
+.auth-shell.mist-login,.anx-app[data-screen="spaces"] {
   --mist-text:#102332; --mist-muted:#586a79; --mist-line:#dce6ec;
   --entry-brand:#006b75; --entry-field:#b3c7cf; --mist-soft:#edf9fb;
   display:flex; flex-direction:column; align-items:center; isolation:isolate;
   background:radial-gradient(ellipse 65% 54% at 50% -16%,#b4f2ef 0%,#e3f8fc 46%,transparent 100%),#fff;
   color:var(--mist-text); padding:0; min-height:100dvh; width:100%;
 }
-:root[data-theme="dark"] :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"][data-setup="true"]) {
+:root[data-theme="dark"] :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"]) {
   --mist-text:#f4fbff; --mist-muted:#aec2d1; --mist-line:#314653;
   --entry-brand:#62dfdf; --entry-field:#526d7c; --mist-soft:#14313c;
   background:radial-gradient(ellipse 65% 54% at 50% -16%,#07535d,transparent),#0d1822;
 }
-body:has(.mist-login,.anx-app[data-screen="spaces"][data-setup="true"]) .anx-preview-chrome {
+body:has(.mist-login,.anx-app[data-screen="spaces"]) .anx-preview-chrome {
   display:flex; align-items:center; justify-content:center; padding:0 12px;
   flex-wrap:wrap; background:var(--paper); border-bottom:1px solid var(--mist-line);
 }
-body:has(.mist-login,.anx-app[data-screen="spaces"][data-setup="true"]) .anx-preview-chrome :is(.care-preview-banner,.anx-preview-tools) {
+body:has(.mist-login,.anx-app[data-screen="spaces"]) .anx-preview-chrome :is(.care-preview-banner,.anx-preview-tools) {
   margin:0; padding:6px; font-size:12px; border:0; background:none; line-height:1.5;
 }
-.anx-preview-chrome ~ :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"][data-setup="true"]) { min-height:calc(100dvh - 40px); }
-.mist-login .mist-nav,.anx-app[data-screen="spaces"][data-setup="true"] .anx-header {
+.anx-preview-chrome ~ :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"]) { min-height:calc(100dvh - 40px); }
+.mist-login .mist-nav,.anx-app[data-screen="spaces"] .anx-header {
   display:flex; position:static; justify-content:flex-end; align-items:center; width:100%;
   background:none; box-shadow:none; border:0; padding:10px 3vw; height:66px; min-height:0; flex:none;
 }
-.auth-shell.mist-login .auth-card:not(.auth-loading),.anx-app[data-screen="spaces"][data-setup="true"] .care-content[data-view="spaces"] {
+.auth-shell.mist-login .auth-card:not(.auth-loading),.anx-app[data-screen="spaces"] .care-content[data-view="spaces"] {
   width:min(410px,calc(100% - 48px)); margin:auto; flex:none;
   padding:24px 0 52px; background:none; border:0; box-shadow:none; text-align:center;
 }
-.anx-app[data-screen="spaces"][data-setup="true"] .care-content[data-view="spaces"] {
+.anx-app[data-screen="spaces"] .care-content[data-view="spaces"] {
   margin:max(0px,calc(50svh - 350px)) auto auto;
 }
 .entry-brand { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--mist-text); margin:0 auto 30px; }
@@ -58,11 +58,11 @@ body:has(.mist-login,.anx-app[data-screen="spaces"][data-setup="true"]) .anx-pre
 .mist-note { margin:20px 0 0; display:flex; align-items:center; justify-content:center; gap:7px; color:var(--mist-muted); font-size:13px; }
 .mist-note svg { width:16px; height:16px; }
 .mist-disclaimer { text-align:center; margin:0; padding:22px 16px; font-size:12px; color:var(--mist-muted); text-wrap:balance; }
-:is(.mist-login,.anx-app[data-screen="spaces"][data-setup="true"]) button:focus-visible { outline:2px solid var(--entry-brand); outline-offset:3px; }
+:is(.mist-login,.anx-app[data-screen="spaces"]) button:focus-visible { outline:2px solid var(--entry-brand); outline-offset:3px; }
 @media(max-width:520px) {
-  .mist-login .mist-nav,.anx-app[data-screen="spaces"][data-setup="true"] .anx-header { padding:4px 12px; height:52px; }
+  .mist-login .mist-nav,.anx-app[data-screen="spaces"] .anx-header { padding:4px 12px; height:52px; }
   .entry-brand { margin-bottom:22px; }
-  .auth-shell.mist-login .auth-card:not(.auth-loading),.anx-app[data-screen="spaces"][data-setup="true"] .care-content[data-view="spaces"] { padding:20px 0 32px; }
+  .auth-shell.mist-login .auth-card:not(.auth-loading),.anx-app[data-screen="spaces"] .care-content[data-view="spaces"] { padding:20px 0 32px; }
 }
 .auth-shell.mist-login .auth-card:not(.auth-loading) { width:min(368px,calc(100% - 48px)); }
 .mist-login.auth-preview .login-form label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
