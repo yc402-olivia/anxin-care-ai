@@ -46,14 +46,17 @@
 }
 .mist-actions { display:flex; justify-content:center; margin-top:36px; }
 .mist-actions .space-add {
-  display:inline-flex; align-items:center; gap:12px; min-height:48px; border:0;
-  padding:2px 6px; color:var(--entry-brand); background:none; font-size:15px; font-weight:500;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px;
+  padding:2px 6px; color:var(--entry-brand); background:none; border:0; box-shadow:none;
+  font-size:16px; font-weight:500;
 }
 .mist-actions .space-add svg {
-  width:44px; height:44px; padding:10px; border-radius:50%; border:1px solid currentColor;
+  box-sizing:border-box; width:24px; height:24px; flex:none; padding:2px;
+  border:1px solid currentColor; border-radius:50%; color:currentColor;
 }
-.mist-actions .space-add:is(:hover,:focus-visible):enabled svg {
-  color:var(--paper); background:var(--entry-brand); border-color:var(--entry-brand);
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .mist-actions .space-add svg { transition:transform .2s ease; }
+  .mist-actions .space-add:hover:enabled svg { transform:scale(1.12); }
 }
 .space-choices {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,4vw,40px);
