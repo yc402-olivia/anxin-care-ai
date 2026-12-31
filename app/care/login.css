@@ -57,7 +57,6 @@ body .anx-preview-chrome:empty { display:none !important; }
 .mist-login .auth-card .login-form button:hover:not(:disabled) { background:transparent; }
 .mist-note { margin:20px 0 0; display:flex; align-items:center; justify-content:center; gap:7px; color:var(--mist-muted); font-size:13px; }
 .mist-note svg { width:16px; height:16px; }
-.mist-disclaimer { text-align:center; margin:0; padding:22px 16px; font-size:12px; color:var(--mist-muted); text-wrap:balance; }
 :is(.mist-login,.anx-app[data-screen="spaces"]) button:focus-visible { outline:2px solid var(--entry-brand); outline-offset:3px; }
 @media(max-width:520px) {
   .mist-login .mist-nav,.anx-app[data-screen="spaces"] .anx-header { padding:4px 12px; height:52px; }
@@ -71,7 +70,7 @@ body .anx-preview-chrome:empty { display:none !important; }
   .mist-login .continue-symbol { transition:transform .18s ease; }
   .mist-login button:is(:hover,:focus-visible):enabled .continue-symbol { transform:translateX(3px); }
   .mist-login button:active:enabled .continue-symbol { transform:scale(.97); }
-  [data-login-fade="out"] ~ .mist-login :is(.entry-content,.mist-disclaimer) {
+  [data-login-fade="out"] ~ .mist-login .entry-content {
     animation:space-out 380ms cubic-bezier(.4,0,.2,1) both;
     pointer-events:none;
   }

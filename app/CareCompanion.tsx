@@ -157,8 +157,6 @@ const copy = {
     familyMark: "家",
     closeNoticeLabel: "關閉通知",
     footerTagline: "記得醫生的每一句重要交代",
-    footerNoticeTitle: "重要提醒",
-    footerNoticeText: "本服務只協助整理與提醒，不提供診斷、用藥調整或醫療決策。所有內容請以醫師、藥師與醫療院所正式說明為準。",
     noDocumentsNotice: "請先上傳至少一張看診資料照片。",
     expiredNotice: "登入已過期，請重新登入後再試。",
     analyzeFailed: "目前無法整理照片，請稍後再試。",
@@ -179,7 +177,6 @@ const copy = {
     authNoPassword: "不需密碼",
     authSeparateData: "個人資料分開保存",
     authAnytimeSignOut: "隨時可以登出",
-    authSafety: "安心陪診只協助整理與提醒，不提供診斷或更改醫囑。",
     loginSending: "正在寄送登入連結…",
     loginFailedPrefix: "無法寄送",
     loginRateLimited: "寄送太頻繁，請等待 60 秒後再試。",
@@ -294,8 +291,6 @@ const copy = {
     familyMark: "厝",
     closeNoticeLabel: "關掉通知",
     footerTagline: "記牢醫生每一句重要的交代",
-    footerNoticeTitle: "重要提醒",
-    footerNoticeText: "本服務干焦協助整理佮提醒，無提供診斷、改藥抑是醫療決定。所有內容請以醫生、藥師佮醫療院所正式的說明為準。",
     noDocumentsNotice: "請先傳至少一張看病資料的相片。",
     expiredNotice: "登入過期矣，請重新登入了閣試。",
     analyzeFailed: "這馬無法度整理相片，請等一下閣試。",
@@ -316,7 +311,6 @@ const copy = {
     authNoPassword: "毋免密碼",
     authSeparateData: "個人資料分開保存",
     authAnytimeSignOut: "隨時會使登出",
-    authSafety: "安心陪診干焦協助整理佮提醒，無提供診斷抑是改醫囑。",
     loginSending: "咧寄登入連結…",
     loginFailedPrefix: "寄袂出去",
     loginRateLimited: "寄傷密矣，請等 60 秒閣試一擺。",
@@ -431,8 +425,6 @@ const copy = {
     familyMark: "屋",
     closeNoticeLabel: "關忒通知",
     footerTagline: "記得醫生逐句重要个交代",
-    footerNoticeTitle: "重要提醒",
-    footerNoticeText: "本服務淨係協助整理同提醒，毋會診斷、改藥抑係做醫療決定。所有內容請以醫生、藥師同醫療院所正式个說明為準。",
     noDocumentsNotice: "請先傳至少一張看症資料个相片。",
     expiredNotice: "登入過期哩，請重新登入過後再試。",
     analyzeFailed: "這下無法度整理相片，請等一下再試。",
@@ -453,7 +445,6 @@ const copy = {
     authNoPassword: "毋使密碼",
     authSeparateData: "個人資料分開保存",
     authAnytimeSignOut: "幾時都做得登出",
-    authSafety: "安心陪診淨係協助整理同提醒，毋會診斷抑係改醫囑。",
     loginSending: "寄等登入連結…",
     loginFailedPrefix: "寄毋出",
     loginRateLimited: "寄忒密哩，請等 60 秒過後再試。",
@@ -1111,7 +1102,7 @@ export function CareCompanion() {
   if ((!authSession && !isLocalDemo) || recovery) {
     return <CareLoginScreen key={String(recovery)} client={supabase} {...providers}
       loginLink={{send:sendLoginLink,disabled:loginSubmitting || loginCooldown > 0,wait:loginCooldown,message:authMessage,isError:authMessageKind === "error"}} recovery={recovery}
-      done={()=>setRecovery(false)} unavailable={t.authNotConfigured} safety={t.authSafety}/>;
+      done={()=>setRecovery(false)} unavailable={t.authNotConfigured}/>;
   }
 
   const viewerName = authSession?.user.email || t.localPreview;
@@ -1329,7 +1320,6 @@ export function CareCompanion() {
 
       <footer>
         <div className="footer-brand"><BrandMark/><div><strong>{t.brand}</strong><small>{t.footerTagline}</small></div></div>
-        <p><strong>{t.footerNoticeTitle}</strong>{"　"}{t.footerNoticeText}</p>
       </footer>
     </CareWorkspace>
   );

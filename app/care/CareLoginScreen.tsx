@@ -12,12 +12,12 @@ const headings = {
 type Step = keyof typeof headings;
 type Props = {
   loginLink?: {send:(email:string)=>Promise<void>; disabled:boolean; wait:number; message:string; isError:boolean};
-  safety?: string; passkey?: boolean; apple?: boolean; google?: boolean;
+  passkey?: boolean; apple?: boolean; google?: boolean;
 } & ({ preview: true; enter: () => void; client?: never; recovery?: never; done?: never; unavailable?: never }
   | { preview?: false; client: SupabaseClient | null; recovery: boolean; done: () => void; unavailable: string });
 
 export function CareLoginScreen(props: Props) {
-  const { preview, client, safety = "安心陪診只協助整理與提醒，不提供診斷或更改醫囑。" } = props;
+  const { preview, client } = props;
   const [step, setStep] = useState<Step>(props.recovery ? "reset" : "email");
   const [email, setEmail] = useState("");
   const [showLink,setShowLink]=useState(false);
@@ -135,7 +135,6 @@ export function CareLoginScreen(props: Props) {
         </>}
       </div>
     </section>
-    <p className="mist-disclaimer">{safety}</p>
   </main>;
 }
 
