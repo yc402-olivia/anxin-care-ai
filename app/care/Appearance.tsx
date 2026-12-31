@@ -39,7 +39,7 @@ export function ThemeToggle(){
 export function AppearanceSettings(){
   const {mode,choose}=useContext(AppearanceContext);
   return <section className="anx-panel anx-appearance" aria-labelledby="anx-appearance-title">
-    <div><h2 id="anx-appearance-title">外觀</h2><p>選擇此瀏覽器使用的介面配色，重新開啟時會保留。</p></div>
+    <div><h2 id="anx-appearance-title">外觀</h2></div>
     <div className="anx-appearance-options" role="group" aria-label="介面配色">
       <button type="button" aria-pressed={mode==="light"} onClick={()=>choose("light")}><Sun size={18} aria-hidden="true"/>淺色模式</button>
       <button type="button" aria-pressed={mode==="dark"} onClick={()=>choose("dark")}><Moon size={18} aria-hidden="true"/>深色模式</button>

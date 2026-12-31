@@ -74,7 +74,8 @@ test("portrait buttons enter directly and the separate setup screen keeps both c
   assert.match(selection,/onClick=\{onCreate\}/);
   assert.doesNotMatch(selection,/DemoLabel|img|anx-directory|選擇要查看的照護空間/);
   assert.match(selection,/contexts\[profile.id\]\?\.user_id===userId/);
-  assert.match(preview,/care-preview-banner[^\n]+DEMO[^\n]+請勿輸入真實個資/);
+  assert.doesNotMatch(preview,/care-preview-banner|開發預覽 · 全部為合成資料|僅供預覽/);
+  assert.doesNotMatch(await read("app/care/CareLoginScreen.tsx"),/僅供預覽|首次使用可在下一步/);
   assert.match(workspace,/inSpace\?<AppNavigation[^\n]+:<AccountNavigation/);
   assert.match(nav,/hasSpace\?desktopNavigation[^\n]+:accountNavigation/);
   assert.match(css,/\.space-person:is\(:hover,:focus-visible\):enabled \.space-portrait/);

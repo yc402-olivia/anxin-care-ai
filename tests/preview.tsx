@@ -136,12 +136,12 @@ function Preview() {
   }
   return <>
     <PwaSupport nativePreview={nativePreview}/>
-    <div className="anx-preview-chrome" data-login-fade={loginFade}><p className="care-preview-banner"><span className="anx-preview-demo" aria-hidden="true">DEMO</span>{nativePreview ? "手機 App 測試版 · 僅使用合成資料，無真實登入或雲端連線。請勿輸入真實個資。" : publicReview ? "開發預覽 · 全部為合成資料，不連正式資料庫或 AI。請勿輸入真實個資。" : "本機介面驗收 · 使用測試資料，未連接正式帳號"}{publicReview && !nativePreview && <> <a href="/review.html">Classic 圖文說明頁</a></>}</p>
-    <details className="anx-preview-tools" style={hasEnteredPreview?undefined:{visibility:"hidden"}}><summary>預覽測試工具</summary>
+    <div className="anx-preview-chrome" data-login-fade={loginFade}>
+    {hasEnteredPreview && new URLSearchParams(location.search).get("tools") === "1" && <details className="anx-preview-tools"><summary>預覽測試工具</summary>
     <label><input type="checkbox" checked={fail} onChange={e => { failWrites = e.target.checked; setFail(e.target.checked); }} /> 測試：模擬儲存失敗</label>
     <label><input type="checkbox" checked={failReads} onChange={e => { failScheduleReads = e.target.checked; setFailReads(e.target.checked); }} /> 測試：模擬照護安排讀取失敗</label>
     <button type="button" className="care-text-button" onClick={() => { clearPreviewPhotos(fixtureUser); localStorage.removeItem(storageKey + "-entered"); localStorage.removeItem(storageKey); window.location.reload(); }}>{nativePreview ? "重設此裝置的合成測試資料" : publicReview ? "重設合成示範資料（僅此瀏覽器）" : "清除本機測試資料"}</button>
-    </details></div>
+    </details>}</div>
     {!hasEnteredPreview ? <CareLoginScreen preview enter={enterPreview}/> : <>
     <CareWorkspace supabase={fixture} userId={fixtureUser} appService={demoService} nativePreview={nativePreview} demoSpaces={publicReview ? demoSpaces(fixtureUser) : []} email="本機測試帳號" locale={locale} largeText={largeText} busy={false} controls={
       <div className="accessibility-tools"><label className="language-select"><span>語言</span><select aria-label="選擇語言" value={locale} onChange={e => setLocale(e.target.value as typeof locale)}><option value="zh">華語</option><option value="nan">台語</option><option value="hak">客語</option></select></label><button type="button" className="size-button" aria-pressed={largeText} onClick={() => setLargeText(v => !v)}>大字</button><button type="button" className="care-text-button" onClick={() => { failWrites = false; failScheduleReads = false; setFail(false); setFailReads(false); localStorage.removeItem(storageKey + "-entered"); setHasEnteredPreview(false); }}>返回登入預覽</button></div>

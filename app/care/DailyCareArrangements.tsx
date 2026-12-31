@@ -25,7 +25,7 @@ function ArrangementForm({ saving, error, onSave, onClose }: { saving: boolean; 
     setValidation(problem || "");
     if (!problem) onSave(input, id.current);
   }}>
-    <p className="care-muted">建立一次，會在指定的日子出現。安排是提醒，不代表活動已經完成。</p>
+    <p className="care-muted">安排是提醒，不代表活動已經完成。</p>
     <fieldset disabled={saving}>
       <label className="care-field"><span>安排名稱 *</span><input name="title" required maxLength={120} placeholder="例如：早餐、下午散步、測量血壓" /></label>
       <div className="care-form-grid">
@@ -146,7 +146,7 @@ export function DailyCareArrangements({ supabase, userId, profileId, profileName
     {notice && <p className="care-notice" role="status">{notice}</p>}
     {error && !editor && <p role="alert" className="care-notice care-notice-error">{error}<button type="button" className="care-text-button" disabled={saving} onClick={() => setReload(n => n + 1)}>重新讀取</button></p>}
     {state === "loading" ? <p className="care-muted" role="status">正在讀取今日安排…</p> : state !== "ready" ? <div className="care-notice care-notice-error" role="alert"><p>{state === "setup" ? "日常照護安排尚待資料庫設定。既有紀錄與看診功能仍可使用。" : "無法讀取今日安排，請稍後再試。"}</p><button type="button" className="care-text-button" onClick={() => setReload(n => n + 1)}>重新讀取</button></div> : <>
-      {!items.length && <p className="care-muted">今天沒有排定的安排。可以依需要新增，不必每天重建。</p>}
+      {!items.length && <p className="care-muted">今天沒有排定的安排。</p>}
       {renderItems(items.filter(item => item.scheduled_time))}
       {items.some(item => !item.scheduled_time) && <><h3 className="care-other-arrangements">今日其他安排</h3>{renderItems(items.filter(item => !item.scheduled_time))}</>}
       {more && <button type="button" className="care-text-button" disabled={paging || saving} onClick={loadMore}>{paging ? "讀取中…" : "載入其他安排"}</button>}

@@ -32,12 +32,10 @@ export function SpaceActions({adding, disabled, onToggle, onCreate, onJoin}: {
       <button type="button" disabled={disabled} onClick={onCreate}>
         <span className="choice-symbol"><UserRoundPlus aria-hidden="true" strokeWidth={1.45}/></span>
         <strong>建立新空間</strong>
-        <small>為家人開設專屬空間</small>
       </button>
       <button type="button" disabled={disabled} onClick={onJoin}>
         <span className="choice-symbol"><MailOpen aria-hidden="true" strokeWidth={1.45}/></span>
         <strong>加入已有空間</strong>
-        <small>查看並接受家人的邀請</small>
       </button>
     </div>
     <div className="mist-actions">

@@ -406,7 +406,7 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
           <button type="button" className="anx-brand-button" aria-label="AnxinCare，返回主頁" disabled={busy} onClick={returnToMainPage}><EntryBrand/></button>
         ))}
         {tab === "spaces" && <CareSpaceHeader prompt={spacePage==="join"?"加入已有空間":spacePage==="create"?"想照護哪位家人？":spacePage==="care"?"有哪些照護事項需要留意？":undefined} adding={addingSpace} count={state==="ready"?active.length:undefined} headingRef={spaceHeading} />}
-        {tab !== "home" && tab !== "spaces" && <div className="care-page-heading"><div><h1>{pageTitle}</h1>{tab === "profiles" && <p>{t.profilesIntro}</p>}{tab === "profile" && <p>依需要補充，所有內容都可之後再修改。</p>}</div>
+        {tab !== "home" && tab !== "spaces" && <div className="care-page-heading"><div><h1>{pageTitle}</h1></div>
           {tab === "profiles" && <button type="button" className="care-button" disabled={state !== "ready"} onClick={() => openEditor("new")}>＋ {t.addProfile}</button>}
         </div>}
         {notice && <p className="care-notice" role="status">{notice}</p>}
@@ -458,7 +458,7 @@ export function CareWorkspace({ supabase, userId, email, locale, largeText, busy
           <CareRecordsPage noteRevision={noteRevision} key={`${userId}:${selected.id}:${recordEpoch}`} initialGroup={initialRecordGroup} initialDay={recordDay} initialItem={recordItem} drafts={currentDrafts} onDrafts={updateDrafts} service={service} profile={selected.id} context={permission} onAll={()=>navigate("records")}/> :
           <FamilyDay key={selected.id+recordEpoch} service={service} context={permission} profile={selected.id} day={recordDay} revision={noteRevision+measurementRevision} onAdd={()=>navigatePrimary("add")}/>)}
         {tab === "health" && selected && permission && <HealthDataPage measurementRevision={measurementRevision} key={`${selected.id}:${healthMetric}:${recordEpoch}`} service={service} profile={selected.id} context={permission} initialMetric={healthMetric} initialItem={recordItem} />}
-        {tab === "security" && selected && <CareCard title="資料與安全"><p>{service.mode==="demo"?"目前是合成 Demo，僅保存在此瀏覽器，未連正式資料庫。":"目前資料透過登入 API 存取；每次請求仍由資料庫檢查有效成員與指派。"}</p><p>照護紀錄的編輯會保留修改歷史，可在各筆紀錄查看。權限撤銷後，伺服器會拒絕後續存取。尚未提供自助備份或復原功能，不會顯示假的備份成功。</p></CareCard>}
+        {tab === "security" && selected && <CareCard title="資料與安全"><p>{service.mode==="demo"?"資料僅保存在此瀏覽器。":"僅授權成員可存取照護資料。"}</p><p>每筆紀錄都會保留修改歷史。目前不提供自助備份或復原。</p></CareCard>}
         {(tab === "reminders" || tab === "medication" || tab === "calendar") && selected && permission && <CareSchedulePage key={`schedule:${userId}:${selected.id}:${scheduleEpoch}`} mode={tab} reportRevision={noteRevision} service={service} profile={selected.id} context={permission} initialDay={scheduleStartDay} initialTarget={scheduleTarget} initialFilter={scheduleFilter} initialRange={scheduleRange} />}
 
         {tab === "profiles" && state === "ready" && <>

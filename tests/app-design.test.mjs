@@ -33,7 +33,7 @@ test("demo values are opt-in; real profiles receive no synthetic health measurem
   const overview = await readFile(new URL("../app/care/AppDesign.tsx",import.meta.url),"utf8");
   const workspace = await readFile(new URL("../app/care/CareWorkspace.tsx",import.meta.url),"utf8");
   const preview = await readFile(new URL("./preview.tsx",import.meta.url),"utf8");
-  assert.match(overview,/Demo Data · 展示資料，非真實健康紀錄/);
+  assert.match(overview,/anx-sr-only">示範資料，非真實健康紀錄/);
   const careOverview = await readFile(new URL("../app/care/CareOverview.tsx",import.meta.url),"utf8");
   const schedule = await readFile(new URL("../app/care/CareSchedulePage.tsx",import.meta.url),"utf8");
   assert.match(careOverview,/status==="ready"\?latestMeasurement/);

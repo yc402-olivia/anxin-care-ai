@@ -166,7 +166,7 @@ export function CareSchedulePage({mode,service,profile,context,initialDay,initia
    if(state==="error")return <div role="alert">{error}<button type="button" className="care-text-button" onClick={retryRead}>重新讀取</button></div>;
    if(home)return reportDialog||<p role="status">此安排目前無法回報。<button type="button" onClick={onDismiss}>返回</button></p>;
    const doses=allowed.filter(item=>item.rule.requires_confirmation);
-   return <div className="family-list">{!doses.length?<p>今天沒有需要回報的用藥安排。要設定用藥時間，請到「安排」點「新增安排」，再選「用藥安排」。</p>:doses.map(item=>{
+   return <div className="family-list">{!doses.length?<p>今天沒有需要回報的用藥安排。</p>:doses.map(item=>{
      const prior=previousReport(item);
      return <button type="button" key={item.key} disabled={!canReport(item)} onClick={()=>openReport(item)}>
        <AppIcon name="pill"/><span>{item.rule.scheduled_time?.slice(0,5)} {item.rule.title}<small>{arrangementStatus(item.rule,prior)}</small></span>

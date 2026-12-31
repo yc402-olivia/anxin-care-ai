@@ -33,7 +33,6 @@ export function VoiceDraftReview({drafts,profile,service,onChange,onDone}:{draft
     }finally{lock.current=false;setSaving(false);}
   }}>
     <h2>確認照護筆記草稿</h2>
-    {service.mode==="demo"&&<p className="anx-form-help">展示資料，僅存於此瀏覽器的測試空間。</p>}
     {drafts.map(({id,input},i)=><fieldset key={id} disabled={saving} className="anx-voice-draft">
       <legend>第 {i+1} 筆</legend>
       <label className="care-field"><span>分類</span><select value={input.category} onChange={event=>edit(id,{category:event.target.value as AppRecordInput["category"]})}>{Object.entries(dailyCareCategories).filter(([category])=>noteCategory(category)).map(([category,label])=><option value={category} key={category}>{label}</option>)}</select></label>

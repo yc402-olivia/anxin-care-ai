@@ -39,7 +39,6 @@ export function ElderProfileForm({ initial, onSave, onCancel, saving, error, chi
     setValidation(problem || "");
     if (!problem) onSave(basic, fields);
   }}>
-    {!managing && <p className="care-muted">只填姓名就能開始，其他資料之後再補。</p>}
     <fieldset disabled={saving} className={managing ? "care-management-fields" : ""}>
       {managing?<details className="family-disclosure" open><summary>基本資料</summary>{basicFields}</details>:basicFields}
       {children}
@@ -54,7 +53,7 @@ export function ElderProfileCard({ profile, description, t, onManage, onArchive 
 }
 
 export function ProfileCompletionCard({ saving, error, onDismiss, onComplete }: { saving: boolean; error: string; onDismiss: () => void; onComplete: () => void }) {
-  return <CareCard title="完善照護資料" className="care-completion-card"><button className="care-icon-button" type="button" aria-label="暫時關閉完善資料提醒" disabled={saving} onClick={onDismiss}>×</button><p>補充健康背景與緊急聯絡資訊，<br />讓家人和照護者更容易了解照護對象的需求。</p><button type="button" className="care-button" disabled={saving} onClick={onComplete}>完善資料</button>{error && <p className="care-notice care-notice-error" role="alert">{error}</p>}</CareCard>;
+  return <CareCard title="完善照護資料" className="care-completion-card"><button className="care-icon-button" type="button" aria-label="暫時關閉完善資料提醒" disabled={saving} onClick={onDismiss}>×</button><button type="button" className="care-button" disabled={saving} onClick={onComplete}>完善資料</button>{error && <p className="care-notice care-notice-error" role="alert">{error}</p>}</CareCard>;
 }
 
 function GeneralAllergies({profile}:{profile:ElderlyProfile}) {
@@ -86,7 +85,7 @@ export function CareTeamSection({ profile, members, status, onRetry, onAdd, onEd
     {status === "loading" ? <p role="status">正在讀取照護團隊…</p> : status === "error" ? <div className="care-notice care-notice-error" role="alert"><p>無法讀取照護團隊，尚未變更原有指定。</p><button type="button" className="care-button care-button-secondary" onClick={onRetry}>重新讀取</button></div> : <>
       {!members.length && <CareEmpty title="尚未加入照護成員" text="先加入實際照護的家人或專業照護者，再指定主要照護者。" />}
       {["family", "professional"].map(role => <div className="care-team-group" key={role}><h3>{role === "family" ? "家庭聯絡人" : "專業照護聯絡人"}</h3>{!members.some(m => m.role === role) ? <p className="care-muted">尚無成員</p> : <ul>{members.filter(m => m.role === role).map(m => <li key={m.id}><div><strong>{m.name}</strong><small>{relationshipOptions[m.relationship as keyof typeof relationshipOptions]}{m.id === profile.primary_caregiver_member_id && " · 主要照護者"}</small></div><button type="button" className="care-text-button" onClick={() => onEdit(m)}>編輯成員</button></li>)}</ul>}</div>)}
-      <label className="care-field"><span>主要照護者</span><select name="primary_caregiver_member_id" defaultValue={profile.primary_caregiver_member_id || ""}><option value="">尚未指定</option>{members.map(m => <option key={m.id} value={m.id}>{m.name} · {relationshipOptions[m.relationship as keyof typeof relationshipOptions]}</option>)}</select></label><p className="care-muted">指定後請按頁面下方的「儲存資料」。</p>
+      <label className="care-field"><span>主要照護者</span><select name="primary_caregiver_member_id" defaultValue={profile.primary_caregiver_member_id || ""}><option value="">尚未指定</option>{members.map(m => <option key={m.id} value={m.id}>{m.name} · {relationshipOptions[m.relationship as keyof typeof relationshipOptions]}</option>)}</select></label>
     </>}
     <button type="button" className="care-button care-button-secondary" disabled={status !== "ready"} onClick={onAdd}>＋ 新增聯絡人</button>
   </CareCard>;

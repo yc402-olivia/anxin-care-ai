@@ -17,7 +17,7 @@ body:has(.mist-login,.anx-app[data-screen="spaces"]) .anx-preview-chrome {
 body:has(.mist-login,.anx-app[data-screen="spaces"]) .anx-preview-chrome :is(.care-preview-banner,.anx-preview-tools) {
   margin:0; padding:6px; font-size:12px; border:0; background:none; line-height:1.5;
 }
-.anx-preview-chrome ~ :is(.auth-shell.mist-login,.anx-app[data-screen="spaces"]) { min-height:calc(100dvh - 40px); }
+body .anx-preview-chrome:empty { display:none !important; }
 .mist-login .mist-nav,.anx-app[data-screen="spaces"] .anx-header {
   display:flex; position:static; justify-content:flex-end; align-items:center; width:100%;
   background:none; box-shadow:none; border:0; padding:10px 3vw; height:66px; min-height:0; flex:none;

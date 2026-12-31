@@ -68,8 +68,8 @@ export function CareLoginScreen(props: Props) {
     if (step === "forgot") go("sent");
   }
   const action = step === "login" ? "登入" : step === "forgot" ? "寄送重設密碼信件" : step === "email" ? "繼續" : headings[step];
-  const hint = preview ? step === "login" ? "示範密碼 demo1234，請勿輸入真實密碼" : step === "signup" || step === "reset" ? "僅模擬流程，不會儲存或變更密碼" : "僅供預覽，不會寄信或連接真實帳號"
-    : step === "email" ? "首次使用可在下一步建立帳號" : step === "signup" || step === "reset" ? "請使用至少 8 個字元" : "";
+  const hint = preview && step === "login" ? "示範密碼 demo1234"
+    : step === "signup" || step === "reset" ? "密碼至少 8 個字元" : "";
   return <main className={`auth-shell mist-login${preview ? " auth-preview" : ""}`}>
     <div className="mist-nav"><ThemeToggle/></div>
     <section className="auth-card" aria-labelledby="login-title">

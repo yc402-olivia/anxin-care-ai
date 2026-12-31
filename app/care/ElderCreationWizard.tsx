@@ -11,7 +11,7 @@ import { SpacePicker } from "./SpacePickers";
 
 export function ElderBasicInfoStep({ draft, onChange, errors }: { draft: CreationDraft; onChange: (value: Partial<CreationDraft>) => void; errors: CreationErrors }) {
   const nameId=useId();
-  return <div className="care-wizard-fields"><h3>建立照護對象檔案</h3><p className="care-muted">先填寫基本資料，建立照護檔案。</p><label className="care-field"><span>姓名或暱稱 <span aria-hidden="true">*</span></span><input name="name" required value={draft.name} maxLength={80} aria-invalid={!!errors.name} aria-describedby={errors.name?nameId:undefined} onChange={e => onChange({ name: e.target.value })} />{errors.name && <span role="alert" className="field-warning" id={nameId}>{errors.name}</span>}</label>
+  return <div className="care-wizard-fields"><h3>建立照護對象檔案</h3><label className="care-field"><span>姓名或暱稱 <span aria-hidden="true">*</span></span><input name="name" required value={draft.name} maxLength={80} aria-invalid={!!errors.name} aria-describedby={errors.name?nameId:undefined} onChange={e => onChange({ name: e.target.value })} />{errors.name && <span role="alert" className="field-warning" id={nameId}>{errors.name}</span>}</label>
     <SpacePicker issue={errors.birth} field="birth_date" value={draft.birth_date} change={onChange}/>
     <label className="care-field">
       <span>與照護對象的關係 <small>（選填）</small></span>

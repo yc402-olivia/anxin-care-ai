@@ -26,7 +26,7 @@ export function RoleBadge({ role }: { role: SpaceRole | null }) {
   return role ? <span className={`anx-role anx-role-${role}`}>{spaceRoleLabels[role]}</span> : null;
 }
 export function DemoLabel() {
-  return <p className="anx-demo-label"><span aria-hidden="true">DEMO</span>Demo Data · 展示資料，非真實健康紀錄</p>;
+  return <span className="anx-sr-only">示範資料，非真實健康紀錄</span>;
 }
 export function ElderOverview({profile,demo,role,profiles,onSwitch,todayTasks}:{
   profile:ElderlyProfile;demo?:DemoSpace;role:SpaceRole|null;

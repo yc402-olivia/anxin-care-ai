@@ -158,7 +158,6 @@ export function ChronicConditionSelector({ value, onChange, onPending, issue }: 
     </div></fieldset>
     <div ref={panel} id={panelId} hidden={!otherOpen} className="care-condition-other-panel">
       <EntryInput issue={issue} label="其他疾病" placeholder="請輸入疾病名稱" addLabel="加入疾病" onAdd={add} onPending={text => { setPending(text); onPending?.(text); }} />
-      {pending.trim() && <p className="care-muted care-small">填寫後請按「＋」，或取消勾選「其他」暫不加入。</p>}
     </div>
     {error && <p role="alert" className="care-notice care-notice-error">{error}</p>}
   </section>;
@@ -187,7 +186,7 @@ export function EmergencyContactForm({ draft, onChange, account, errors={} }: { 
   return <section className="care-wizard-section"><fieldset className="care-radio-group"><legend>緊急聯絡人（選填）</legend>{([["account", "使用我的聯絡資料"], ["other", "新增其他聯絡人"], ["later", "稍後設定"]] as const).map(([value, label]) => <label key={value}><input type="radio" name={id} checked={draft.contact_mode === value} onChange={() => {
     onChange({ contact_mode: value, ...(value === "account" ? { emergency_name: account.name, emergency_phone: account.phone, emergency_relationship: "" } : {}) });
   }} /><span>{label}</span></label>)}</fieldset>
-    {draft.contact_mode === "account" && <p className="care-muted">請確認帳號提供的資料。{!account.phone && "帳號尚無聯絡電話，請自行補上，或選擇稍後設定。"}</p>}
+    {draft.contact_mode === "account" && !account.phone && <p className="care-muted">帳號尚無聯絡電話，可稍後補上。</p>}
     {draft.contact_mode !== "later" && <div className="care-contact-fields">{([["emergency_name", "聯絡人姓名"], ["emergency_relationship", "與照護對象的關係"], ["emergency_phone", "聯絡電話"]] as const).map(([key, label]) => <label className="care-field" key={key}><span>{label}{key === "emergency_relationship" && <small>（選填）</small>}</span><input aria-invalid={!!errors[key]} aria-describedby={errors[key]?id+key:undefined} type={key === "emergency_phone" ? "tel" : "text"} required={key !== "emergency_relationship"} maxLength={key === "emergency_relationship" ? 80 : 120} value={draft[key]} onChange={e => onChange({ [key]: e.target.value })} />{errors[key] && <span id={id+key} className="field-warning" role="alert">{errors[key]}</span>}</label>)}</div>}
   </section>;
 }

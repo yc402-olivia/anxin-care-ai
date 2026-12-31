@@ -102,7 +102,7 @@ export function FamilyDay({service,profile,context,today=false,day:initial,revis
       {!visible.length?<div className="family-empty"><p>{filter==="all"?"這一天還沒有照護紀錄":"這一天還沒有這類紀錄"}</p>
         {filter!=="all"?<button type="button" className="care-text-button" onClick={()=>setFilter("all")}>查看全部分類</button>:
           day!==taipeiDay()?<button type="button" className="care-text-button" onClick={()=>change(taipeiDay())}>回到今天</button>:
-          context.can_contribute?<><p>剛吃完早餐或喝了水？從「飲食」開始記一筆。</p>
+          context.can_contribute?<>
             <button type="button" onClick={onAdd} className="care-text-button">新增紀錄</button></>:
             <p>你目前只能查看紀錄。家人新增後，就能在這裡看到。</p>}</div>:
       <ol>{visible.slice(0,today?5:undefined).map(item=>{
